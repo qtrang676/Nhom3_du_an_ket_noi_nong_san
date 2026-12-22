@@ -1,0 +1,178 @@
+
+/* =====================================================
+   MENU QUẢN TRỊ KINH DOANH NÔNG SẢN - OCOP
+   File: frontend/css/business-dropdown.css
+   ===================================================== */
+
+/* Khung menu chính */
+.business-dropdown {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center;
+    vertical-align: middle;
+    flex-shrink: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    z-index: 9999;
+    margin: 0 5px;
+}
+
+/* Tiêu đề Quản trị kinh doanh */
+.business-dropdown > summary {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    padding: 10px 8px;
+    margin: 0;
+
+    color: #28783b;
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+    white-space: nowrap;
+    list-style: none;
+
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+/* Ẩn dấu mặc định của details */
+.business-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.business-dropdown > summary::marker {
+    content: "";
+}
+
+/* Mũi tên xổ xuống */
+.business-dropdown > summary::after {
+    content: "▾";
+    font-size: 12px;
+    margin-left: 3px;
+    transition: transform 0.2s ease;
+}
+
+/* Khi mở menu */
+.business-dropdown[open] > summary::after {
+    transform: rotate(180deg);
+}
+
+/* Hiệu ứng khi di chuột */
+.business-dropdown > summary:hover {
+    color: #155b2b;
+    background: rgba(255, 255, 255, 0.45);
+}
+
+/* HỘP MENU XỔ XUỐNG */
+.business-dropdown .business-dropdown-menu {
+    display: none !important;
+
+    position: absolute !important;
+    top: calc(100% + 8px);
+    left: 0;
+
+    width: 285px;
+    max-height: 75vh;
+    overflow-y: auto;
+
+    padding: 7px 0;
+    margin: 0;
+
+    background: #ffffff;
+    border: 1px solid #e0e9e1;
+    border-radius: 10px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+
+    z-index: 10000;
+}
+
+/* Chỉ hiển thị hộp khi bấm tiêu đề */
+.business-dropdown[open] .business-dropdown-menu {
+    display: block !important;
+}
+
+/* Từng dòng chức năng */
+.business-dropdown .business-dropdown-menu a {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 43px;
+
+    padding: 11px 17px !important;
+    margin: 0 !important;
+
+    color: #35483a !important;
+    background: #ffffff !important;
+
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1.4;
+
+    text-decoration: none !important;
+    white-space: normal;
+
+    border: none !important;
+    border-radius: 0 !important;
+
+    transition: all 0.2s ease;
+}
+
+/* Biểu tượng từng chức năng */
+.business-dropdown .business-dropdown-menu a i {
+    display: inline-flex;
+    justify-content: center;
+
+    width: 20px;
+    min-width: 20px;
+
+    color: #27834b;
+    font-size: 15px;
+}
+
+/* Hiệu ứng khi di chuột vào từng mục */
+.business-dropdown .business-dropdown-menu a:hover {
+    color: #216e3b !important;
+    background: #eaf5ed !important;
+    padding-left: 22px !important;
+}
+
+/* Đường phân cách nhẹ giữa các mục */
+.business-dropdown .business-dropdown-menu a + a {
+    border-top: 1px solid #f0f3f0 !important;
+}
+
+/* Thanh cuộn trong menu */
+.business-dropdown .business-dropdown-menu::-webkit-scrollbar {
+    width: 5px;
+}
+
+.business-dropdown .business-dropdown-menu::-webkit-scrollbar-thumb {
+    background: #b8d9c0;
+    border-radius: 10px;
+}
+
+/* Hiển thị tốt trên điện thoại */
+@media screen and (max-width: 768px) {
+    .business-dropdown {
+        display: inline-flex !important;
+    }
+
+    .business-dropdown > summary {
+        font-size: 13px;
+        padding: 9px 6px;
+    }
+
+    .business-dropdown .business-dropdown-menu {
+        width: 260px;
+        left: 0;
+    }
+}

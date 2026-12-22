@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<script>
+// Chặn Quản trị viên: trang này chỉ dành cho cơ sở (Nông dân/HTX)
+(function () {
+    try {
+        var u = JSON.parse(localStorage.getItem('ocopUser') || localStorage.getItem('user') || '{}');
+        var r = String(u.vaiTro || u.role || '').trim().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        var isAdmin = ['admin', 'quan_tri_vien', 'can_bo_kiem_dinh', 'nhan_vien_kiem_dinh', 'co_quan_quan_ly'].indexOf(r) !== -1;
+        if (isAdmin) {
+            alert('Tài khoản Quản trị viên không có chức năng này.');
+            location.replace('products.html');
+        }
+    } catch (e) {}
+})();
+</script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sửa sản phẩm</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 30px 15px; font-family: Arial, sans-serif; background: #f4f7f4; color: #26352b; }
+        .container { max-width: 800px; margin: auto; padding: 28px; background: white; border-radius: 12px; box-shadow: 0 3px 15px #00000012; }
+        h2 { color: #237a3b; margin-top: 0; }
+        label { display: block; margin-top: 15px; margin-bottom: 6px; font-weight: bold; }
+        input, textarea, select { width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+        textarea { min-height: 80px; resize: vertical; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .hint { color: #666; font-size: 13px; margin-top: 4px; }
+        .status-box { padding: 10px 14px; border-radius: 6px; background: #f0f4f0; margin-bottom: 8px; }
+        .status-box.rejected { background: #fdecea; color: #8a1f1f; }
+        .actions { display: flex; gap: 10px; margin-top: 22px; }
+        button, .back { border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; font-size: 15px; text-decoration: none; }
+        .save { background: #237a3b; color: white; }
+        .back { background: #e5e9e5; color: #26352b; }
+        #message { margin-top: 15px; }
+        .section { margin-top: 26px; padding: 18px; border: 1px solid #dfe8df; border-radius: 10px; background: #fbfdfb; }
+        .section h3 { margin: 0 0 4px; color: #237a3b; font-size: 17px; }
+        .add-step { background: #e8f5e9; color: #1b5e20; border: 1px dashed #66bb6a; padding: 9px 14px; margin-top: 10px; }
+        .step { display: grid; grid-template-columns: 1.2fr 0.9fr 2fr auto; gap: 8px; align-items: start; margin-top: 10px; }
+        .step input, .step textarea { padding: 9px; font-size: 14px; }
+        .step textarea { min-height: 40px; }
+        .step .del { background: #fdecea; color: #c62828; padding: 9px 12px; }
+        .preview img { width: 140px; height: 140px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd; margin-top: 10px; }
+        @media (max-width: 650px) { .row, .step { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Sửa sản phẩm</h2>
+    <div id="statusBox" class="status-box" style="display:none;"></div>
+
+    <form id="productForm">
+        <label for="TenSanPham">Tên sản phẩm *</label>
+        <input id="TenSanPham" required>
+
+        <div class="row">
+            <div>
+                <label for="NhomSanPham">Loại sản phẩm *</label>
+                <select id="NhomSanPham" required>
+                    <option value="">-- Chọn loại --</option>
+                    <option>Trái cây</option>
+                    <option>Rau củ</option>
+                    <option>Lúa gạo - Ngũ cốc</option>
+                    <option>Đồ uống</option>
+                    <option>Thực phẩm chế biến</option>
+                    <option>Khác</option>
+                </select>
+            </div>
+            <div>
+                <label for="HinhThucBan">Hình thức bán *</label>
+                <select id="HinhThucBan">
+                    <option value="co_san">Có sẵn</option>
+                    <option value="ban_truoc">Bán trước (theo mùa vụ)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label for="GiaBan">Giá bán (đ) *</label>
+                <input id="GiaBan" type="number" min="1" step="1" required>
+            </div>
+            <div>
+                <label for="DonViTinh">Đơn vị tính *</label>
+                <input id="DonViTinh" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div>
+                <label for="SanLuongDuKien">Sản lượng dự kiến *</label>
+                <input id="SanLuongDuKien" type="number" min="0.01" step="0.01" required>
+            </div>
+            <div>
+                <label for="SoLuongConLai">Số lượng còn lại *</label>
+                <input id="SoLuongConLai" type="number" min="0" step="0.01" required>
+            </div>
+        </div>
+
+        <label for="MuaVu">Mùa vụ</label>
+        <input id="MuaVu">
+
+        <label for="MaSanPhamOCOP">Mã sản phẩm OCOP (nếu có)</label>
+        <input id="MaSanPhamOCOP">
+
+        <label for="MoTa">Mô tả</label>
+        <textarea id="MoTa"></textarea>
+
+        <label for="ThanhPhan">Thành phần</label>
+        <textarea id="ThanhPhan"></textarea>
+
+        <label for="HuongDanSuDung">Hướng dẫn sử dụng</label>
+        <textarea id="HuongDanSuDung"></textarea>
+
+        <label for="BaoQuan">Bảo quản</label>
+        <textarea id="BaoQuan"></textarea>
+
+        <label for="fileAnh">Ảnh sản phẩm</label>
+        <input id="fileAnh" type="file" accept=".jpg,.jpeg,.png,.webp">
+        <div class="hint">Chọn ảnh mới nếu muốn thay (JPG, PNG, WEBP, tối đa 5 MB).</div>
+        <input type="hidden" id="HinhAnh">
+        <div class="preview"><img id="previewImg" alt="Ảnh sản phẩm" style="display:none"></div>
+
+        <!-- ===== THÔNG TIN TRUY XUẤT NGUỒN GỐC ===== -->
+        <div class="section">
+            <h3>Thông tin truy xuất nguồn gốc</h3>
+
+            <label for="MaVung">Vườn / vùng nguyên liệu *</label>
+            <select id="MaVung" required><option value="">Đang tải danh sách vườn...</option></select>
+
+            <div class="row">
+                <div>
+                    <label for="NgayGieoTrong">Ngày gieo trồng *</label>
+                    <input id="NgayGieoTrong" type="date" required>
+                </div>
+                <div>
+                    <label for="NgayThuHoachDuKien">Ngày thu hoạch (dự kiến) *</label>
+                    <input id="NgayThuHoachDuKien" type="date" required>
+                </div>
+            </div>
+
+            <label>Quy trình canh tác</label>
+            <div id="steps"></div>
+            <button type="button" class="add-step" id="addStep">＋ Thêm bước</button>
+            <datalist id="goiYGiaiDoan">
+                <option>Chuẩn bị đất</option><option>Gieo trồng</option><option>Bón phân</option>
+                <option>Tưới nước</option><option>Phun thuốc bảo vệ thực vật</option><option>Làm cỏ</option>
+                <option>Thu hoạch</option><option>Sơ chế</option><option>Đóng gói</option>
+            </datalist>
+        </div>
+
+        <div class="actions">
+            <button class="save" type="submit">Lưu thay đổi</button>
+            <a class="back" href="products.html">Quay lại</a>
+        </div>
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script>
+const API_URL = window.location.origin + '/api/products';
+const token = localStorage.getItem('ocopToken');
+const id = new URLSearchParams(location.search).get('id');
+const message = document.getElementById('message');
+
+const textFields = ['TenSanPham', 'MaSanPhamOCOP', 'HinhThucBan', 'DonViTinh',
+    'MuaVu', 'MoTa', 'ThanhPhan', 'HuongDanSuDung', 'BaoQuan', 'HinhAnh'];
+const numberFields = ['GiaBan', 'SanLuongDuKien', 'SoLuongConLai'];
+
+const statusLabels = {
+    cho_duyet: 'Chờ quản trị viên duyệt',
+    da_duyet: 'Đã được duyệt',
+    tu_choi: 'Bị từ chối',
+    ngung_kinh_doanh: 'Ngừng kinh doanh'
+};
+
+if (!token) {
+    alert('Bạn cần đăng nhập trước.');
+    location.href = 'login.html';
+}
+if (!id) {
+    alert('Thiếu mã sản phẩm.');
+    location.href = 'products.html';
+}
+
+// Sản phẩm bán trước bắt buộc có ngày thu hoạch
+const hinhThucBan = document.getElementById('HinhThucBan');
+const ngayThuHoach = document.getElementById('NgayThuHoachDuKien');
+function capNhatBatBuoc() {
+    ngayThuHoach.required = hinhThucBan.value === 'ban_truoc';
+}
+hinhThucBan.addEventListener('change', capNhatBatBuoc);
+
+const $ = x => document.getElementById(x);
+function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+// ===== Danh sách vườn của cơ sở =====
+async function loadRegions(selected) {
+    try {
+        const res = await fetch(window.location.origin + '/api/vung-nguyen-lieu', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Không tải được danh sách vườn.');
+        const list = Array.isArray(data) ? data : (data.data || []);
+        $('MaVung').innerHTML = '<option value="">-- Chọn vườn --</option>' +
+            list.map(r => `<option value="${esc(r.MaVung)}">${esc(r.TenVung)} – ${esc(r.DiaChi)}</option>`).join('');
+        if (selected) $('MaVung').value = String(selected);
+    } catch (e) {
+        $('MaVung').innerHTML = '<option value="">Không tải được danh sách vườn</option>';
+    }
+}
+
+// ===== Quy trình canh tác =====
+function addStep(step = {}) {
+    const row = document.createElement('div');
+    row.className = 'step';
+    row.innerHTML = `
+        <input class="st-name" list="goiYGiaiDoan" placeholder="Giai đoạn" value="${esc(step.GiaiDoan || '')}">
+        <input class="st-date" type="date" value="${esc(step.Ngay ? String(step.Ngay).slice(0, 10) : '')}">
+        <textarea class="st-desc" placeholder="Mô tả">${esc(step.MoTa || '')}</textarea>
+        <button type="button" class="del" title="Xóa bước">✕</button>
+    `;
+    row.querySelector('.del').addEventListener('click', () => row.remove());
+    $('steps').appendChild(row);
+}
+$('addStep').addEventListener('click', () => addStep());
+
+function getSteps() {
+    return [...document.querySelectorAll('#steps .step')]
+        .map(row => ({
+            GiaiDoan: row.querySelector('.st-name').value.trim(),
+            Ngay: row.querySelector('.st-date').value || null,
+            MoTa: row.querySelector('.st-desc').value.trim() || null
+        }))
+        .filter(st => st.GiaiDoan || st.MoTa || st.Ngay);
+}
+
+// ===== Tải ảnh mới =====
+$('fileAnh').addEventListener('change', async function () {
+    const file = this.files[0];
+    if (!file) return;
+    const form = new FormData();
+    form.append('HinhAnh', file);
+    message.style.color = '#333';
+    message.textContent = 'Đang tải ảnh...';
+    try {
+        const res = await fetch(window.location.origin + '/api/products/upload-image', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token },
+            body: form
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || 'Không tải được ảnh.');
+        $('HinhAnh').value = data.HinhAnh;
+        $('previewImg').src = data.HinhAnh;
+        $('previewImg').style.display = 'block';
+        message.style.color = 'green';
+        message.textContent = 'Đã tải ảnh lên.';
+    } catch (e) {
+        message.style.color = 'red';
+        message.textContent = e.message;
+    }
+});
+
+// Đổi ngày từ server sang dạng YYYY-MM-DD cho ô nhập ngày
+function toDateInput(value) {
+    if (!value) return '';
+
+    // Nếu MySQL trả về chuỗi YYYY-MM-DD hoặc ISO
+    const dateString = String(value).substring(0, 10);
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+        return dateString;
+    }
+
+    return '';
+}
+
+// Chọn loại sản phẩm; nếu giá trị cũ không có trong danh sách thì thêm vào
+function setCategory(value) {
+    if (!value) return;
+    const select = document.getElementById('NhomSanPham');
+    if (![...select.options].some(o => o.value === value)) {
+        select.add(new Option(value, value));
+    }
+    select.value = value;
+}
+
+// Tải dữ liệu cũ vào form (danh sách theo quyền: nông dân chỉ thấy sản phẩm của mình)
+(async () => {
+    try {
+        const res = await fetch(API_URL + '/mine', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.message || 'Không tải được sản phẩm.');
+
+        const list = Array.isArray(result) ? result : (result.data || []);
+        const p = list.find(x => Number(x.MaSanPham) === Number(id));
+        if (!p) throw new Error('Không tìm thấy sản phẩm.');
+
+        [...textFields, ...numberFields].forEach(f => {
+            if (p[f] !== null && p[f] !== undefined) {
+                document.getElementById(f).value = p[f];
+            }
+        });
+        setCategory(p.NhomSanPham);
+        ngayThuHoach.value = toDateInput(p.NgayThuHoachDuKien);
+        capNhatBatBuoc();
+
+        // Ảnh hiện tại
+        if (p.HinhAnh) {
+            $('previewImg').src = p.HinhAnh;
+            $('previewImg').style.display = 'block';
+        }
+
+        // Thông tin truy xuất nguồn gốc
+        await loadRegions(p.MaVung);
+        $('NgayGieoTrong').value = toDateInput(p.NgayGieoTrong);
+        let steps = [];
+        try { steps = p.QuyTrinhCanhTac ? JSON.parse(p.QuyTrinhCanhTac) : []; } catch (e) { steps = []; }
+        if (!Array.isArray(steps) || !steps.length) steps = [{}];
+        steps.forEach(st => addStep(st));
+
+        const box = document.getElementById('statusBox');
+        box.style.display = 'block';
+        box.textContent = 'Trạng thái: ' + (statusLabels[p.TrangThai] || p.TrangThai || '');
+        if (p.TrangThai === 'tu_choi') {
+            box.classList.add('rejected');
+            box.textContent += p.LyDoTuChoi ? '. Lý do: ' + p.LyDoTuChoi : '';
+            box.textContent += '. Lưu thay đổi sẽ gửi sản phẩm duyệt lại.';
+        }
+    } catch (e) {
+        message.style.color = 'red';
+        message.textContent = e.message;
+    }
+})();
+
+// Gửi cập nhật
+document.getElementById('productForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const body = {};
+    textFields.forEach(f => {
+        const v = document.getElementById(f).value.trim();
+        body[f] = v === '' ? null : v;
+    });
+    numberFields.forEach(f => {
+        body[f] = Number(document.getElementById(f).value);
+    });
+    body.NhomSanPham = document.getElementById('NhomSanPham').value || null;
+  body.MuaVu = document.getElementById('MuaVu').value.trim() || null;
+body.NgayThuHoachDuKien = document.getElementById('NgayThuHoachDuKien').value || null;
+
+    // Thông tin truy xuất nguồn gốc
+    body.MaVung = $('MaVung').value ? Number($('MaVung').value) : null;
+    body.NgayGieoTrong = $('NgayGieoTrong').value || null;
+    const steps = getSteps();
+    if (steps.some(st => !st.GiaiDoan)) {
+        message.style.color = 'red';
+        message.textContent = 'Mỗi bước quy trình phải có tên giai đoạn.';
+        return;
+    }
+    body.QuyTrinhCanhTac = steps.length ? steps : null;
+    if (body.NgayGieoTrong && body.NgayThuHoachDuKien && body.NgayGieoTrong > body.NgayThuHoachDuKien) {
+        message.style.color = 'red';
+        message.textContent = 'Ngày gieo trồng không được sau ngày thu hoạch.';
+        return;
+    }
+
+    if (!body.TenSanPham) body.TenSanPham = '';
+
+    message.style.color = '#333';
+    message.textContent = 'Đang lưu...';
+
+    try {
+        const res = await fetch(API_URL + '/' + encodeURIComponent(id), {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || data.error || 'Không thể cập nhật.');
+
+        message.style.color = 'green';
+        message.textContent = data.message || 'Cập nhật thành công!';
+        setTimeout(() => location.href = 'products.html', 1000);
+    } catch (err) {
+        message.style.color = 'red';
+        message.textContent = err.message;
+    }
+});
+</script>
+<script src="js/anh-tu-link.js"></script>
+</body>
+</html>

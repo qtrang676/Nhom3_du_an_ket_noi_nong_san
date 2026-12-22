@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thống kê và báo cáo OCOP</title>
+    <link rel="stylesheet" href="css/thong-ke-bao-cao.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo">OCOP <span>QUẢN LÝ</span></div>
+        <p class="menu-title">TỔNG QUAN</p>
+        <a href="index.html">Trang chủ</a>
+        <a href="products.html">Quản lý sản phẩm</a>
+        <a href="co-so-san-xuat.html">Cơ sở sản xuất</a>
+        <a href="thong-ke-bao-cao.html" class="active">Thống kê & báo cáo</a>
+        <a href="admin-orders.html">Quản lý đơn hàng</a>
+        <div class="sidebar-bottom">
+            <span>HỆ THỐNG OCOP</span>
+            <small>Quản lý và phát triển sản phẩm</small>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h1>Thống kê và báo cáo</h1>
+                <p>Theo dõi hoạt động kinh doanh và tình hình sản xuất OCOP</p>
+            </div>
+            <div class="top-actions">
+                <button class="btn btn-light" id="refreshBtn">↻ Làm mới</button>
+                <button class="btn btn-primary" id="printBtn">Xuất PDF</button>
+            </div>
+        </header>
+
+        <section class="filter-row">
+            <div>
+                <strong>Báo cáo tổng quan</strong>
+                <p>Dữ liệu được lấy từ hệ thống OCOP</p>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-success" id="csvBtn">Xuất CSV / Excel</button>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <article class="stat-card">
+                <div class="stat-icon purple">▦</div>
+                <p>Tổng sản phẩm</p>
+                <h2 id="totalProducts">--</h2>
+                <small>Sản phẩm trong hệ thống</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon blue">⌂</div>
+                <p>Cơ sở sản xuất</p>
+                <h2 id="totalFacilities">--</h2>
+                <small>Cơ sở đang được quản lý</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon orange">▤</div>
+                <p>Tổng lô sản xuất</p>
+                <h2 id="totalLots">--</h2>
+                <small>Các lô sản xuất đã ghi nhận</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green">₫</div>
+                <p>Tổng doanh thu</p>
+                <h2 id="totalRevenue">--</h2>
+                <small>Đơn đã thanh toán / hoàn thành</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon pink">🛒</div>
+                <p>Số lượng đã bán</p>
+                <h2 id="totalSold">--</h2>
+                <small>Tổng số lượng sản phẩm bán ra</small>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon teal">▣</div>
+                <p>Tổng đơn hàng</p>
+                <h2 id="totalOrders">--</h2>
+                <small>Đơn hàng đã ghi nhận</small>
+            </article>
+        </section>
+
+        <div id="message" class="message" aria-live="polite"></div>
+
+        <section class="content-grid">
+            <article class="panel chart-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Doanh thu theo tháng</h3>
+                        <p>Thống kê doanh thu từ các đơn đã thanh toán</p>
+                    </div>
+                </div>
+                <div class="chart-wrap">
+                    <canvas id="revenueChart"></canvas>
+                    <p id="chartEmpty" class="empty-note" hidden>Chưa có dữ liệu doanh thu theo tháng.</p>
+                </div>
+            </article>
+
+            <article class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Thông tin kinh doanh</h3>
+                        <p>Các chỉ số từ dữ liệu bán hàng</p>
+                    </div>
+                </div>
+                <div class="business-summary">
+                    <div>
+                        <span>Giá bán trung bình</span>
+                        <strong id="averagePrice">--</strong>
+                    </div>
+                    <div>
+                        <span>Sản phẩm bán chạy nhất</span>
+                        <strong id="bestProduct">--</strong>
+                    </div>
+                    <div>
+                        <span>Số sản phẩm có phát sinh bán</span>
+                        <strong id="sellingProducts">--</strong>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <section class="panel table-panel">
+            <div class="panel-heading">
+                <div>
+                    <h3>Top sản phẩm bán chạy</h3>
+                    <p>Xếp hạng theo số lượng bán ra</p>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Số lượng bán</th>
+                            <th>Doanh thu</th>
+                            <th>Giá bán trung bình</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topProductsBody">
+                        <tr><td colspan="5" class="empty-cell">Đang tải dữ liệu...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>© OCOP – Hệ thống quản lý, thống kê và báo cáo</footer>
+    </main>
+</div>
+
+<script src="js/thong-ke-bao-cao.js"></script>
+</body>
+</html>

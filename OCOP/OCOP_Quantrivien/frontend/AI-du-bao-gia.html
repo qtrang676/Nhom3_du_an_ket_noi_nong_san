@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hệ thống AI dự báo giá nông sản OCOP">
+    <title>Dự báo giá nông sản - OCOP</title>
+    <link rel="stylesheet" href="css/AI-du-bao-gia.css">
+    <!-- Thư viện biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<!-- HEADER -->
+<header class="header">
+    <div class="logo">
+        <span class="logo-icon">🌱</span>
+        <div>
+            <h2>OCOP MARKET</h2>
+            <small>Hệ thống dự báo giá nông sản AI</small>
+        </div>
+    </div>
+    <nav>
+        <a href="index.html">← Trang chủ</a>
+        <a href="#tong-quan">Tổng quan</a>
+        <a href="#bieu-do">Biểu đồ giá</a>
+        <a href="#goi-y">Gợi ý bán hàng</a>
+    </nav>
+    <div class="user-info">
+        <span>Hệ thống AI</span>
+    </div>
+</header>
+<!-- NỘI DUNG CHÍNH -->
+<main class="container">
+    <!-- GIỚI THIỆU -->
+    <section class="welcome">
+        <div>
+            <p class="welcome-label">HỆ THỐNG PHÂN TÍCH NÔNG SẢN</p>
+            <h1>Dự báo giá nông sản thông minh</h1>
+            <p>Theo dõi giá hiện tại, phân tích xu hướng và tham khảo dự báo giá từ trí tuệ nhân tạo. Hỗ trợ người mua, nông dân và hợp tác xã đưa ra quyết định phù hợp.</p>
+        </div>
+        <div class="welcome-icon">🌾</div>
+    </section>
+    <!-- LỰA CHỌN SẢN PHẨM -->
+    <section class="filter-box">
+        <div class="filter-item">
+            <label for="maSanPham">Chọn sản phẩm nông sản</label>
+            <select id="maSanPham">
+                <option value="">Đang tải sản phẩm từ hệ thống...</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label for="phuongPhap">Phương pháp dự báo</label>
+            <select id="phuongPhap">
+                <option value="tu_dong">Tự động (sai số thấp nhất)</option>
+                <option value="trung_binh_truot">Trung bình trượt 3 tháng</option>
+                <option value="hoi_quy">Hồi quy tuyến tính</option>
+                <option value="hoi_quy_mua_vu">Hồi quy + mùa vụ</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label for="thoiGianDuBao">Khoảng thời gian dự báo</label>
+            <select id="thoiGianDuBao">
+                <option value="7">7 ngày tới</option>
+                <option value="15">15 ngày tới</option>
+                <option value="30" selected>30 ngày tới</option>
+                <option value="60">60 ngày tới</option>
+                <option value="90">90 ngày tới</option>
+            </select>
+        </div>
+        <button type="button" id="btnDuBao" class="btn-primary">🔍 Xem dự báo</button>
+    </section>
+    <!-- TỔNG QUAN GIÁ -->
+    <section id="tong-quan">
+        <div class="section-heading">
+            <div>
+                <h2>Tổng quan giá nông sản</h2>
+                <p>Thông tin giá hiện tại và kết quả dự báo</p>
+            </div>
+            <span id="trangThaiDuLieu" class="status">Chưa tải dữ liệu</span>
+        </div>
+        <div class="price-grid">
+            <!-- GIÁ HIỆN TẠI -->
+            <div class="price-card">
+                <div class="card-top">
+                    <span>Giá hiện tại</span>
+                    <span class="card-icon">💰</span>
+                </div>
+                <h2 id="giaHienTai">--</h2>
+                <p id="thangHienTai">Giá lịch sử gần nhất</p>
+            </div>
+            <!-- GIÁ DỰ BÁO -->
+            <div class="price-card">
+                <div class="card-top">
+                    <span>Giá dự báo</span>
+                    <span class="card-icon">📈</span>
+                </div>
+                <h2 id="giaDuBao">--</h2>
+                <p id="ngayDuBao">Kỳ dự báo kế tiếp</p>
+            </div>
+            <!-- MỨC THAY ĐỔI -->
+            <div class="price-card">
+                <div class="card-top">
+                    <span>Mức thay đổi</span>
+                    <span class="card-icon">📊</span>
+                </div>
+                <h2 id="mucThayDoi">--</h2>
+                <p id="phanTramThayDoi">So với giá hiện tại</p>
+            </div>
+            <!-- XU HƯỚNG -->
+            <div class="price-card">
+                <div class="card-top">
+                    <span>Xu hướng giá</span>
+                    <span class="card-icon">🌱</span>
+                </div>
+                <h2 id="xuHuong">--</h2>
+                <p id="moTaXuHuong">So với kỳ gần nhất</p>
+            </div>
+        </div>
+    </section>
+    <!-- BIỂU ĐỒ GIÁ -->
+    <section id="bieu-do" class="content-card">
+        <div class="section-heading">
+            <div>
+                <h2>Biểu đồ biến động giá</h2>
+                <p>So sánh giá lịch sử và giá dự báo</p>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="bieuDoGia"></canvas>
+        </div>
+        <div class="chart-note">
+            <span class="dot dot-current"></span>
+            Giá lịch sử
+            <span class="dot dot-forecast"></span>
+            Giá dự báo
+        </div>
+    </section>
+    <!-- SO SÁNH PHƯƠNG PHÁP -->
+    <style>
+        .bang-so-sanh { width: 100%; border-collapse: collapse; }
+        .bang-so-sanh th, .bang-so-sanh td { padding: 12px; border-bottom: 1px solid #e2e8e4; text-align: left; }
+        .bang-so-sanh .dang-dung { background: #e8f6ec; font-weight: bold; }
+    </style>
+    <section id="so-sanh" class="content-card">
+        <div class="section-heading">
+            <div>
+                <h2>So sánh sai số các phương pháp</h2>
+                <p id="ghiChuSoSanh">Nhấn Xem dự báo để xem kết quả so sánh.</p>
+            </div>
+        </div>
+        <table class="bang-so-sanh">
+            <thead>
+                <tr><th>Phương pháp</th><th>MAE</th><th>RMSE</th><th></th></tr>
+            </thead>
+            <tbody id="bangSoSanh"></tbody>
+        </table>
+    </section>
+    <!-- GỢI Ý THỜI ĐIỂM BÁN -->
+    <section id="goi-y" class="content-card">
+        <div class="section-heading">
+            <div>
+                <h2>Gợi ý thời điểm bán nông sản</h2>
+                <p>Hỗ trợ nông dân và hợp tác xã tham khảo quyết định bán hàng</p>
+            </div>
+        </div>
+        <div class="recommendation">
+            <div class="recommendation-icon">💡</div>
+            <div class="recommendation-content">
+                <h3 id="tieuDeGoiY">Chưa có kết quả phân tích</h3>
+                <p id="noiDungGoiY">Hãy chọn sản phẩm và nhấn Xem dự báo để nhận kết quả phân tích.</p>
+                <small id="doTinCay">Phân tích bởi: --</small>
+            </div>
+        </div>
+        <!-- THÔNG TIN PHÂN TÍCH -->
+        <div class="recommendation-details">
+            <div>
+                <span>Khoảng dự báo (thấp – cao)</span>
+                <strong id="giaCaoNhat">--</strong>
+            </div>
+            <div>
+                <span>Sai số MAE / RMSE</span>
+                <strong id="ngayCaoNhat">--</strong>
+            </div>
+            <div>
+                <span>Thời điểm nên bán</span>
+                <strong id="thoiDiemBan">--</strong>
+            </div>
+        </div>
+        <!-- NGUỒN DỮ LIỆU -->
+        <div class="data-source">
+            <span>📋 Nguồn dữ liệu:</span>
+            <strong id="nguonDuLieu">Chưa có dữ liệu</strong>
+        </div>
+        <!-- LƯU Ý -->
+        <p class="disclaimer">Lưu ý: Kết quả dự báo chỉ mang tính chất tham khảo. Quyết định bán cần cân nhắc chi phí bảo quản, chất lượng nông sản, nhu cầu thị trường và điều kiện thực tế.</p>
+    </section>
+    <!-- THÔNG BÁO -->
+    <div id="thongBao" class="notification" role="alert" aria-live="polite"></div>
+</main>
+<!-- FOOTER -->
+<footer>
+    <p>© 2026 OCOP MARKET - Hệ thống dự báo giá nông sản ứng dụng AI</p>
+</footer>
+<!-- JAVASCRIPT -->
+<script src="js/AI-du-bao-gia.js"></script>
+</body>
+</html>

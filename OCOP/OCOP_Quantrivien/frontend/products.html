@@ -1,0 +1,772 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Danh sách sản phẩm - OCOP</title>
+
+    <!-- CSS giao diện hiện tại -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Font chữ -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* ================= QUẢN LÝ ĐƠN HÀNG ================= */
+
+.order-summary-card {
+    flex: 1;
+    min-width: 140px;
+    padding: 15px;
+    border-radius: 8px;
+    background: #f1f8e9;
+    border: 1px solid #dcedc8;
+}
+
+.order-summary-card strong {
+    display: block;
+    font-size: 25px;
+    color: #2e7d32;
+    margin-bottom: 5px;
+}
+
+.order-tab {
+    padding: 9px 15px;
+    border: 1px solid #c8e6c9;
+    background: #f1f8e9;
+    color: #33691e;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.order-tab.active {
+    background: #2e7d32;
+    color: white;
+}
+
+.order-card {
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    padding: 18px;
+    margin-bottom: 15px;
+    background: white;
+}
+
+.order-card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+}
+
+.order-action {
+    border: none;
+    padding: 9px 15px;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.order-action:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.order-confirm {
+    background: #198754;
+}
+
+.order-ship {
+    background: #0d6efd;
+}
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f7faf7;
+        }
+
+        /* ================= HEADER ================= */
+
+        header {
+            width: 100%;
+            min-height: 75px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 35px;
+            background: #d4edda;
+            gap: 20px;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            color: #2e7d32;
+            white-space: nowrap;
+        }
+
+        /* ================= MENU TRÊN ================= */
+
+        header nav {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 22px;
+            flex-wrap: nowrap;
+            min-width: 0;
+        }
+
+        header nav > a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: color 0.2s;
+        }
+
+        header nav > a:hover {
+            color: #2e7d32;
+        }
+
+        /* ================= MENU QUẢN TRỊ ================= */
+
+        .business-dropdown {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            z-index: 2000;
+        }
+
+        .business-dropdown summary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+            cursor: pointer;
+            white-space: nowrap;
+            color: #333;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: color 0.2s;
+        }
+
+        .business-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .business-dropdown summary::after {
+            content: "\f0d7";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+        }
+
+        .business-dropdown summary:hover,
+        .business-dropdown[open] summary {
+            color: #2e7d32;
+        }
+
+        /* Hộp xổ xuống */
+
+        .business-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 5px);
+            left: 0;
+            width: 275px;
+            padding: 7px 0;
+            background: #fff;
+            border: 1px solid #e2e9e2;
+            border-radius: 8px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.15);
+            z-index: 3000;
+        }
+
+        .business-dropdown[open] .business-dropdown-menu {
+            display: block;
+        }
+
+        .business-dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            width: 100%;
+            min-height: 43px;
+            padding: 11px 15px;
+            color: #35443a;
+            background: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            border-bottom: 1px solid #f0f2f0;
+            transition: 0.2s;
+        }
+
+        .business-dropdown-menu a:last-child {
+            border-bottom: none;
+        }
+
+        .business-dropdown-menu a i {
+            width: 19px;
+            color: #2e7d32;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .business-dropdown-menu a:hover {
+            background: #edf7ef;
+            color: #2e7d32;
+            padding-left: 20px;
+        }
+
+        /* ================= USER DROPDOWN ================= */
+
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-dropdown-btn {
+            min-height: 40px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+
+        .user-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 5px);
+            background: #fff;
+            min-width: 210px;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+            border-radius: 7px;
+            z-index: 3000;
+            overflow: hidden;
+        }
+
+        .user-dropdown-content.show {
+            display: block;
+        }
+
+        .user-dropdown-content a {
+            display: block;
+            color: #333;
+            padding: 12px 15px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 400;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-dropdown-content a:hover {
+            background: #f1f8e9;
+            color: #2e7d32;
+        }
+
+        .user-dropdown-content a i {
+            margin-right: 8px;
+            width: 16px;
+            text-align: center;
+        }
+
+        /* ================= MAIN LAYOUT ================= */
+
+        .main-layout {
+            display: flex;
+            max-width: 1200px;
+            margin: 30px auto;
+            gap: 30px;
+            padding: 0 15px;
+        }
+
+        .sidebar-filter {
+            width: 280px;
+            flex-shrink: 0;
+            background: #f7f9ce;
+            padding: 20px;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .product-grid-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: flex-start;
+        }
+
+        .product-card {
+            width: calc(50% - 10px);
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card img {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+            flex-shrink: 0;
+        }
+
+        .filter-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+            header {
+                padding: 12px 20px;
+                flex-wrap: wrap;
+            }
+
+            header nav {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header nav {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .business-dropdown-menu {
+                left: 0;
+                width: 260px;
+            }
+
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .sidebar-filter {
+                width: 100%;
+            }
+
+            .product-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header>
+
+        <div class="logo">
+            🌿 OCOP
+        </div>
+
+        <nav>
+
+            <a href="index.html">
+                TRANG CHỦ
+            </a>
+
+            <a href="products.html" style="color: #2e7d32;">
+                SẢN PHẨM
+            </a>
+
+            <a href="trace-product.html">
+                TRA CỨU
+            </a>
+
+            <!-- MENU QUẢN TRỊ KINH DOANH -->
+
+            <details class="business-dropdown" id="businessDropdown">
+
+                <summary>
+                    QUẢN TRỊ KINH DOANH NÔNG SẢN
+                </summary>
+
+                <div class="business-dropdown-menu">
+
+                    <a href="admin-business.html#overview">
+                        <i class="fas fa-chart-pie"></i>
+                        Tổng quan kinh doanh
+                    </a>
+
+                    <a href="admin-business.html#revenue">
+                        <i class="fas fa-wallet"></i>
+                        Doanh thu
+                    </a>
+
+                    <a href="admin-business.html#top-products">
+                        <i class="fas fa-ranking-star"></i>
+                        Sản phẩm bán chạy
+                    </a>
+
+                    <a href="admin-business.html#facilities">
+                        <i class="fas fa-building"></i>
+                        Cơ sở sản xuất
+                    </a>
+
+                    <a href="admin-business.html#production">
+                        <i class="fas fa-seedling"></i>
+                        Sản lượng sản xuất
+                    </a>
+
+                    <a href="admin-business.html#quality">
+                        <i class="fas fa-clipboard-check"></i>
+                        Kiểm định chất lượng
+                    </a>
+
+                    <a href="admin-business.html#history">
+                        <i class="fas fa-clock"></i>
+                        Lịch sử sản xuất
+                    </a>
+
+                    <a href="admin-business.html#reports">
+                        <i class="fas fa-file-export"></i>
+                        Xuất báo cáo Excel/PDF
+                    </a>
+
+                </div>
+
+            </details>
+
+            <!-- KHÁCH CHƯA ĐĂNG NHẬP -->
+
+            <div id="guest-menu" style="display: inline-flex; align-items: center; gap: 15px;">
+
+                <a href="login.html">
+                    ĐĂNG NHẬP
+                </a>
+
+                <a href="register.html">
+                    ĐĂNG KÝ
+                </a>
+
+            </div>
+
+            <!-- KHÁCH ĐÃ ĐĂNG NHẬP -->
+
+            <div id="user-menu" style="display: none;">
+
+                <div class="user-dropdown">
+
+                    <button class="user-dropdown-btn" onclick="toggleMenu(event)">
+
+                        Xin chào,
+                        <span id="user-name-display">User</span>
+
+                        <i class="fas fa-caret-down"></i>
+
+                    </button>
+
+                    <div class="user-dropdown-content" id="dropdown-content">
+
+    <a href="profile.html">
+        <i class="fas fa-user-circle"></i>
+        Thông tin tài khoản
+    </a>
+
+    <a href="change-password.html">
+        <i class="fas fa-key"></i>
+        Đổi mật khẩu
+    </a>
+
+    <!-- Mục này sẽ được đổi theo vai trò đăng nhập -->
+    <a href="history.html" id="account-orders-link">
+        <i class="fas fa-history"></i>
+        Lịch sử mua hàng
+    </a>
+
+    <a href="#" id="btn-logout" style="color:#d32f2f;">
+        <i class="fas fa-sign-out-alt"></i>
+        Đăng xuất
+    </a>
+
+</div>
+                </div>
+
+            </div>
+
+            <!-- GIỎ HÀNG -->
+
+            <a href="cart.html" style="position: relative;">
+
+                <i class="fas fa-shopping-cart"></i>
+                Giỏ hàng
+
+                <span id="cart-count"
+                    style="position: absolute; top: -9px; right: -13px;
+                    background: red; color: white; border-radius: 50%;
+                    padding: 2px 6px; font-size: 11px;">
+                    0
+                </span>
+
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+     <!-- QUẢN LÝ ĐƠN HÀNG DÀNH CHO NÔNG DÂN/HTX -->
+<section id="farmer-orders-section" style="
+    display:none;
+    max-width:1200px;
+    margin:25px auto;
+    padding:20px;
+    background:#fff;
+    border-radius:10px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.07);
+">
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:12px;
+        margin-bottom:20px;
+    ">
+        <h2 style="color:#2e7d32;margin:0;">
+            <i class="fas fa-box"></i>
+            QUẢN LÝ ĐƠN HÀNG
+        </h2>
+
+        <button onclick="location.href='products.html'"
+            style="
+                padding:9px 15px;
+                border:none;
+                border-radius:6px;
+                background:#6c757d;
+                color:white;
+                cursor:pointer;
+            ">
+            <i class="fas fa-arrow-left"></i>
+            Quay lại sản phẩm
+        </button>
+    </div>
+
+    <div id="farmer-order-summary" style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:12px;
+        margin-bottom:20px;
+    "></div>
+
+    <div id="farmer-order-tabs" style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin-bottom:20px;
+    "></div>
+
+    <div id="farmer-orders-list">
+        Đang tải đơn hàng...
+    </div>
+
+</section>
+
+    <div class="main-layout">
+
+        <!-- BỘ LỌC BÊN TRÁI -->
+
+        <div class="sidebar-filter">
+
+            <h3 style="text-align: center; margin-bottom: 15px;">
+                BỘ LỌC
+            </h3>
+
+            <input
+                type="text"
+                id="searchInputPage"
+                placeholder="Nhập tên sản phẩm..."
+                style="width: 100%; padding: 10px; border: 1px solid #ccc;
+                border-radius: 5px; margin-bottom: 10px;">
+
+            <button
+                onclick="timKiemTrangSanPham()"
+                style="width: 100%; padding: 10px; background: #4caf50;
+                color: white; border: none; border-radius: 5px;
+                font-weight: bold; margin-bottom: 10px; cursor: pointer;">
+
+                Tìm kiếm
+
+            </button>
+
+            <button
+                onclick="xoaBoLoc()"
+                style="width: 100%; padding: 10px; background: #fff;
+                border: 1px solid #ccc; border-radius: 5px;
+                cursor: pointer; margin-bottom: 20px;">
+
+                Xóa bộ lọc
+
+            </button>
+
+            <h4 style="margin-bottom: 10px;">
+                ĐỊA PHƯƠNG
+            </h4>
+
+            <div id="locationFilterList"></div>
+
+            <h4 style="margin-top: 20px; margin-bottom: 10px;">
+                LOẠI SẢN PHẨM
+            </h4>
+
+            <div id="categoryFilterList"></div>
+
+        </div>
+
+
+        <!-- DANH SÁCH SẢN PHẨM -->
+
+        <div style="flex: 1; min-width: 0;">
+
+            <h2 style="color: #2e7d32; text-align: center; margin-bottom: 20px;">
+                DANH SÁCH NÔNG SẢN
+            </h2>
+
+            <!-- HIỂN THỊ SỐ LƯỢNG SẢN PHẨM -->
+<div style="
+    margin: 15px 0;
+    padding: 12px 16px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    color: #2e7d32;
+    font-size: 16px;
+    text-align: right;
+">
+    Đang hiển thị
+    <strong id="totalProducts">0</strong>
+    sản phẩm
+</div>
+
+<div
+    id="status-text"
+    style="text-align: center; margin-bottom: 15px;
+    color: #555; font-style: italic;">
+</div>
+
+<div id="product-list-page" class="product-grid-list"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="js/products.js"></script>
+
+    <script>
+
+        // Dropdown tài khoản
+
+        function toggleMenu(event) {
+
+            event.stopPropagation();
+
+            const menu = document.getElementById('dropdown-content');
+
+            if (menu) {
+                menu.classList.toggle('show');
+            }
+
+        }
+
+
+        // Đóng dropdown khi bấm ra ngoài
+
+        window.addEventListener('click', function (event) {
+
+            const menu = document.getElementById('dropdown-content');
+
+            if (menu && menu.classList.contains('show')) {
+
+                if (!event.target.closest('.user-dropdown')) {
+                    menu.classList.remove('show');
+                }
+
+            }
+
+            // Đóng menu quản trị khi bấm bên ngoài
+
+            const businessMenu = document.getElementById('businessDropdown');
+
+            if (businessMenu && businessMenu.open) {
+
+                if (!event.target.closest('.business-dropdown')) {
+                    businessMenu.open = false;
+                }
+
+            }
+
+        });
+
+    </script>
+    <script src="js/role-ui.js"></script>
+    <script src="js/account-menu.js"></script>
+
+</body>
+
+</html>

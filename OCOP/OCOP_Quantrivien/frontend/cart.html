@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - OCOP</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+   
+    <style>
+        .cart-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .cart-table th,
+        .cart-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .cart-table th {
+            background: #f1f8e9;
+            color: #2e7d32;
+            font-weight: bold;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .qty-input {
+            width: 50px;
+            padding: 5px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn-remove {
+            background: #f44336;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background: #d32f2f;
+        }
+
+        .cart-summary {
+            text-align: right;
+            margin-top: 20px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .total-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        .btn-checkout {
+            background: #4caf50;
+            color: #fff;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .btn-checkout:hover {
+            background: #388e3c;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header
+        style="display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; background: #d4edda;">
+        <div style="font-size: 24px; font-weight: bold; color: #2e7d32;">🌿 OCOP</div>
+        
+<nav style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+    <a href="index.html"
+       style="text-decoration: none; color: #333; font-weight: bold;">
+        TRANG CHỦ
+    </a>
+
+    <a href="products.html"
+       style="text-decoration: none; color: #333; font-weight: bold;">
+        SẢN PHẨM
+    </a>
+
+    <a href="cart.html"
+       style="text-decoration: none; color: #2e7d32; font-weight: bold;">
+        🛒 Giỏ hàng
+    </a>
+
+    <a href="track-order.html"
+       style="text-decoration: none; color: #333; font-weight: bold;">
+         Theo dõi đơn hàng
+    </a>
+</nav>
+
+    </header>
+
+    <div class="cart-container">
+        <h2 style="color: #2e7d32; text-align: center; margin-bottom: 30px;">GIỎ HÀNG CỦA BẠN</h2>
+
+        <div id="cart-content">
+            <!-- Nội dung giỏ hàng sẽ được JS đổ vào đây -->
+        </div>
+    </div>
+   
+    <script src="js/cart.js"></script>
+    <script src="js/role-ui.js"></script>
+     <script src="js/account-menu.js"></script>
+
+</body>
+
+</html>

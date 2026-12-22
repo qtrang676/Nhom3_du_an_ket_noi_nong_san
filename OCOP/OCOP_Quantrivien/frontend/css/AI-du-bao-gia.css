@@ -1,0 +1,517 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f8f5;
+    color: #26352b;
+}
+
+.header {
+    background: white;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    font-size: 35px;
+}
+
+.logo h2 {
+    color: #21834b;
+    font-size: 20px;
+}
+
+.logo small {
+    color: #7b8b7e;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #405447;
+    font-weight: 600;
+}
+
+nav a:hover {
+    color: #21834b;
+}
+
+.user-info {
+    background: #e8f6ec;
+    padding: 10px 16px;
+    border-radius: 20px;
+    color: #21834b;
+    font-weight: bold;
+}
+
+.container {
+    width: 96%;
+    max-width: none;
+    margin: 25px auto;
+    padding: 0 10px;
+}
+
+.header {
+    width: 100%;
+    padding: 18px 3%;
+}
+
+.price-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.content-card {
+    width: 100%;
+}
+
+.chart-container {
+    height: 420px;
+}
+
+.welcome {
+    min-height: 190px;
+}
+
+@media (max-width: 900px) {
+    .price-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    .container {
+        width: 100%;
+        padding: 0 12px;
+    }
+
+    .price-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+        height: 280px;
+    }
+}
+
+.welcome {
+    background: linear-gradient(120deg, #176c3b, #39a866);
+    color: white;
+    border-radius: 18px;
+    padding: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.welcome-label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    opacity: 0.85;
+}
+
+.welcome h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.welcome p {
+    line-height: 1.6;
+}
+
+.welcome-icon {
+    font-size: 85px;
+}
+
+.filter-box {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.filter-item {
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-item label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.filter-item input,
+.filter-item select {
+    width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #d9e4dc;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+}
+
+.filter-item input:focus,
+.filter-item select:focus {
+    border-color: #279653;
+}
+
+.btn-primary {
+    height: 43px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 8px;
+    background: #23884b;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: #176c3b;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.section-heading h2 {
+    font-size: 22px;
+    margin-bottom: 7px;
+}
+
+.section-heading p {
+    color: #829087;
+    font-size: 14px;
+}
+
+.status {
+    background: #e8f6ec;
+    color: #23884b;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.price-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.price-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+    border-bottom: 3px solid #35a563;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #68776c;
+}
+
+.card-icon {
+    font-size: 23px;
+}
+
+.price-card h2 {
+    font-size: 25px;
+    color: #21834b;
+    margin: 22px 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.price-card p {
+    color: #89958c;
+    font-size: 13px;
+}
+
+.content-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 28px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 340px;
+}
+
+.chart-note {
+    margin-top: 15px;
+    color: #718077;
+    font-size: 13px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin: 0 5px 0 15px;
+}
+
+.dot-current {
+    background: #23884b;
+}
+
+.dot-forecast {
+    background: #f0a43a;
+}
+
+.recommendation {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    background: #edf8f0;
+    padding: 22px;
+    border-radius: 12px;
+    border-left: 5px solid #279653;
+}
+
+.recommendation-icon {
+    font-size: 35px;
+}
+
+.recommendation-content h3 {
+    color: #176c3b;
+    margin-bottom: 10px;
+}
+
+.recommendation-content p {
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.recommendation-content small {
+    color: #718077;
+}
+
+.recommendation-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.recommendation-details div {
+    background: #f7faf7;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.recommendation-details span {
+    display: block;
+    color: #78877d;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.recommendation-details strong {
+    color: #21834b;
+    font-size: 17px;
+}
+
+.disclaimer {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #7d887f;
+    line-height: 1.6;
+}
+
+.notification {
+    display: none;
+    padding: 14px;
+    background: #fff0ed;
+    color: #b53c2d;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+footer {
+    text-align: center;
+    background: white;
+    color: #829087;
+    padding: 22px;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .price-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 550px) {
+    .container {
+        width: 94%;
+    }
+
+    .welcome {
+        padding: 22px;
+    }
+
+    .welcome h1 {
+        font-size: 23px;
+    }
+
+    .welcome-icon {
+        font-size: 45px;
+    }
+
+    .price-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-details {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        gap: 12px;
+        font-size: 12px;
+    }
+
+    .chart-container {
+        height: 270px;
+    }
+}
+
+/* ==========================================
+   BỔ SUNG BỘ LỌC DỰ BÁO
+========================================== */
+
+.filter-box {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 16px;
+}
+
+.filter-item {
+    min-width: 0;
+}
+
+.filter-item label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.filter-item select,
+.filter-item input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   KHÔNG ĐỂ THẺ BỊ TRÀN CHỮ
+========================================== */
+
+.recommendation-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.recommendation-details > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+.recommendation-details strong {
+    display: block;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   BIỂU ĐỒ
+========================================== */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    min-height: 320px;
+}
+
+/* ==========================================
+   NÚT ĐANG XỬ LÝ
+========================================== */
+
+.btn-primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1100px) {
+    .filter-box {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .filter-box {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-details {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-container {
+        min-height: 260px;
+    }
+}

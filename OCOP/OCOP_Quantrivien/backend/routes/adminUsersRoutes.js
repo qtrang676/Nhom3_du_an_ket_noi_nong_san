@@ -1,0 +1,17 @@
+const express = require('express');
+const router = express.Router();
+const auth = require('../middleware/authMiddleware');
+const requireRole = require('../middleware/roleMiddleware');
+const users = require('../controllers/adminUsersController');
+const admin = require('../controllers/adminController');
+router.use(auth, requireRole('admin'));
+router.get('/roles', users.roles);
+router.get('/users', users.list);
+router.post('/users', users.create);
+router.patch('/users/:id/status', users.updateStatus);
+router.patch('/users/:id/role', users.updateRole);
+router.get('/facilities', admin.facilities);
+router.patch('/facilities/:id/status', admin.updateFacilityStatus);
+router.get('/settings', admin.settings);
+router.put('/settings/:key', admin.updateSetting);
+module.exports = router;

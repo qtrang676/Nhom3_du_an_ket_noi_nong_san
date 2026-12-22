@@ -1,0 +1,1245 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quản trị kinh doanh nông sản | OCOP</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f6f4;
+            color: #26352c;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        header {
+            min-height: 75px;
+            padding: 12px 4%;
+            background: #176b3a;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .logo-icon {
+            font-size: 30px;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 11px 13px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background: rgba(255,255,255,.2);
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: 28px auto;
+            padding: 0 22px 40px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #175d35;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: #718078;
+            font-size: 14px;
+        }
+
+        .filter-panel,
+        .panel,
+        .stat-card {
+            background: white;
+            border: 1px solid #e8eee9;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.045);
+        }
+
+        .filter-panel {
+            display: flex;
+            align-items: end;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .filter-item label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #52635a;
+        }
+
+        input[type="date"] {
+            min-width: 170px;
+            padding: 10px;
+            border: 1px solid #d8e2da;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: .88;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #21834a;
+            color: white;
+        }
+
+        .btn-light {
+            background: #eaf3ed;
+            color: #176b3a;
+        }
+
+        .btn-dark {
+            background: #34483b;
+            color: white;
+        }
+
+        .message {
+            display: none;
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .message.info,
+        .message.success,
+        .message.error {
+            display: block;
+        }
+
+        .message.info {
+            background: #eaf2ff;
+            color: #245b9b;
+        }
+
+        .message.success {
+            background: #e7f6eb;
+            color: #176b3a;
+        }
+
+        .message.error {
+            background: #fff0ef;
+            color: #b83229;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            padding: 21px;
+            min-height: 135px;
+        }
+
+        .stat-label {
+            color: #718078;
+            font-size: 13px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #176b3a;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-note {
+            color: #87938c;
+            font-size: 12px;
+            margin-top: 9px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            padding: 20px;
+            min-width: 0;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-grid .panel {
+            margin-bottom: 0;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .panel-heading h2 {
+            margin: 0;
+            font-size: 17px;
+            color: #254b34;
+        }
+
+        .chart-box {
+            position: relative;
+            height: 310px;
+        }
+
+        .quality-layout {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) minmax(130px, .8fr);
+            gap: 15px;
+            align-items: center;
+        }
+
+        .quality-chart {
+            position: relative;
+            height: 250px;
+        }
+
+        .quality-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            color: #68756e;
+            font-size: 14px;
+        }
+
+        .quality-summary div {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .quality-summary strong {
+            color: #176b3a;
+            font-size: 21px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf5ef;
+            color: #315c40;
+            font-size: 13px;
+            text-align: left;
+            padding: 14px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf0ed;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fbf8;
+        }
+
+        .empty {
+            text-align: center;
+            color: #89958e;
+            padding: 25px;
+        }
+
+        .money {
+            color: #176b3a;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #89958e;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 12px 30px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quality-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .quality-summary {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .chart-box {
+                height: 250px;
+            }
+        }
+
+        @media print {
+            header nav,
+            .filter-panel,
+            .page-heading button,
+            #message {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .panel,
+            .stat-card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        <span class="logo-icon">🌿</span>
+        <span>OCOP<br>NÔNG SẢN VIỆT</span>
+    </div>
+
+        <nav>
+        <a href="index.html">TRANG CHỦ</a>
+        <a href="admin-users.html">TÀI KHOẢN</a>
+        <a href="admin-product-review.html">DUYỆT SẢN PHẨM</a>
+        <a href="admin-facilities.html">CƠ SỞ SẢN XUẤT</a>
+        <a href="admin-business.html" class="active">QUẢN TRỊ KINH DOANH</a>
+        <a href="admin-settings.html">CẤU HÌNH</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div>
+            <h1>Quản trị kinh doanh nông sản</h1>
+            <p class="subtitle">
+                Theo dõi doanh thu, sản lượng bán, hoạt động sản xuất và chất lượng nông sản OCOP.
+            </p>
+        </div>
+
+        <div>
+            <button class="btn-light" onclick="exportExcel()">Xuất Excel</button>
+            <button class="btn-dark" onclick="exportPDF()">Xuất PDF</button>
+        </div>
+    </section>
+
+    <section class="filter-panel">
+        <div class="filter-item">
+            <label for="fromDate">Từ ngày</label>
+            <input type="date" id="fromDate">
+        </div>
+
+        <div class="filter-item">
+            <label for="toDate">Đến ngày</label>
+            <input type="date" id="toDate">
+        </div>
+
+        <button class="btn-primary" id="loadButton" onclick="loadDashboard()">
+            ↻ Xem báo cáo
+        </button>
+
+        <button class="btn-light" onclick="resetFilter()">
+            Đặt lại
+        </button>
+    </section>
+
+    <div id="message" class="message" role="status"></div>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">TỔNG DOANH THU</div>
+            <div class="stat-value" id="totalRevenue">0 ₫</div>
+            <div class="stat-note">Đơn đã thanh toán hoặc hoàn thành</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">SỐ LƯỢNG ĐÃ BÁN</div>
+            <div class="stat-value" id="totalSold">0</div>
+            <div class="stat-note">Tổng sản phẩm trong đơn hợp lệ</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">TỔNG ĐƠN HÀNG</div>
+            <div class="stat-value" id="totalOrders">0</div>
+            <div class="stat-note">Số đơn đã thanh toán hoặc hoàn thành</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">GIÁ BÁN TRUNG BÌNH</div>
+            <div class="stat-value" id="averagePrice">0 ₫</div>
+            <div class="stat-note">Doanh thu trên mỗi sản phẩm đã bán</div>
+        </div>
+    </section>
+
+    <section class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>📈 Biểu đồ doanh thu theo tháng</h2>
+            </div>
+            <div class="chart-box">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-heading">
+                <h2>🧪 Kết quả kiểm định chất lượng</h2>
+            </div>
+
+            <div class="quality-layout">
+                <div class="quality-chart">
+                    <canvas id="qualityChart"></canvas>
+                </div>
+
+                <div class="quality-summary" id="qualitySummary">
+                    <div>Đạt<strong>0</strong></div>
+                    <div>Không đạt<strong>0</strong></div>
+                    <div>Chờ kiểm định<strong>0</strong></div>
+                    <div>Tổng lượt<strong>0</strong></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>🏆 Top sản phẩm bán chạy</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng bán</th>
+                        <th>Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody id="topProductsBody">
+                    <tr><td colspan="4" class="empty">Chưa có dữ liệu.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>🏭 Thống kê kinh doanh theo cơ sở sản xuất</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên cơ sở</th>
+                        <th>Số lượng bán</th>
+                        <th>Doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody id="facilitiesBody">
+                    <tr><td colspan="4" class="empty">Chưa có dữ liệu.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>🌱 Thống kê vùng nguyên liệu</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Vùng nguyên liệu / Cơ sở</th>
+                        <th>Số lô sản xuất</th>
+                        <th>Tổng sản lượng</th>
+                    </tr>
+                </thead>
+                <tbody id="regionsBody">
+                    <tr><td colspan="4" class="empty">Chưa có dữ liệu.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>📋 Lịch sử quá trình sản xuất</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Sản phẩm</th>
+                        <th>Mã lô</th>
+                        <th>Cơ sở sản xuất</th>
+                        <th>Giai đoạn</th>
+                        <th>Ngày thực hiện</th>
+                        <th>Địa điểm</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <tr><td colspan="7" class="empty">Chưa có dữ liệu.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <p class="footer-note">
+        HỆ THỐNG TRUY XUẤT NGUỒN GỐC NÔNG SẢN OCOP
+    </p>
+
+</main>
+
+<script>
+"use strict";
+
+const API_BASE = "/api/admin-business";
+
+let revenueChart = null;
+let qualityChart = null;
+let dashboardData = null;
+
+// ==================================================
+// LẤY TOKEN ĐĂNG NHẬP
+// ==================================================
+function getToken() {
+    return localStorage.getItem("ocopToken") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("accessToken") ||
+        "";
+}
+
+// ==================================================
+// ĐỊNH DẠNG SỐ
+// ==================================================
+function money(value) {
+    return Number(value || 0).toLocaleString("vi-VN") + " ₫";
+}
+
+function quantity(value) {
+    return Number(value || 0).toLocaleString("vi-VN");
+}
+
+function escapeHTML(value) {
+    return String(value == null ? "" : value).replace(
+        /[&<>"']/g,
+        function(character) {
+            const map = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+
+            return map[character];
+        }
+    );
+}
+
+// ==================================================
+// THÔNG BÁO
+// ==================================================
+function showMessage(message, type) {
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+// ==================================================
+// NGÀY THÁNG
+// ==================================================
+function localDate(date) {
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+    ].join("-");
+}
+
+function setDefaultDates() {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), 0, 1);
+
+    document.getElementById("fromDate").value = localDate(firstDay);
+    document.getElementById("toDate").value = localDate(today);
+}
+
+function resetFilter() {
+    setDefaultDates();
+    loadDashboard();
+}
+
+// ==================================================
+// GỌI API
+// ==================================================
+async function apiGet(url) {
+    const token = getToken();
+
+    if (!token) {
+        throw new Error(
+            "Không tìm thấy token đăng nhập. Hãy đăng xuất và đăng nhập lại bằng tài khoản Admin."
+        );
+    }
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        }
+    });
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error(
+            "Backend không trả về JSON. Hãy kiểm tra server.js và API."
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Lỗi HTTP " + response.status
+        );
+    }
+
+    if (result.success === false) {
+        throw new Error(result.message || "API trả về lỗi.");
+    }
+
+    return result;
+}
+
+// ==================================================
+// TẢI TOÀN BỘ DASHBOARD
+// ==================================================
+async function loadDashboard() {
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    const button = document.getElementById("loadButton");
+
+    if (!from || !to || from > to) {
+        showMessage("Vui lòng chọn khoảng ngày hợp lệ.", "error");
+        return;
+    }
+
+    button.disabled = true;
+    showMessage("Đang tải dữ liệu từ cơ sở dữ liệu...", "info");
+
+    try {
+        const query = new URLSearchParams({
+            from: from,
+            to: to
+        });
+
+        const result = await apiGet(
+            API_BASE + "/overview?" + query.toString()
+        );
+
+        dashboardData = result;
+
+        renderOverview(result.overview || {});
+        renderRevenueChart(
+            Array.isArray(result.monthly) ? result.monthly : []
+        );
+        renderTopProducts(
+            Array.isArray(result.topProducts) ? result.topProducts : []
+        );
+        renderFacilities(
+            Array.isArray(result.facilities) ? result.facilities : []
+        );
+        renderRegions(
+            Array.isArray(result.regions) ? result.regions : []
+        );
+        renderQuality(result.quality || {});
+        renderHistory(
+            Array.isArray(result.productionHistory)
+                ? result.productionHistory
+                : []
+        );
+
+        showMessage(
+            "Đã tải dữ liệu báo cáo thành công.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Lỗi tải quản trị kinh doanh:", error);
+
+        dashboardData = null;
+
+        renderOverview({});
+        renderRevenueChart([]);
+        renderTopProducts([]);
+        renderFacilities([]);
+        renderRegions([]);
+        renderQuality({});
+        renderHistory([]);
+
+        showMessage(
+            "Không tải được dữ liệu: " + error.message,
+            "error"
+        );
+
+    } finally {
+        button.disabled = false;
+    }
+}
+
+// ==================================================
+// 1. TỔNG QUAN
+// ==================================================
+function renderOverview(data) {
+    document.getElementById("totalRevenue").textContent =
+        money(data.tongDoanhThu);
+
+    document.getElementById("totalSold").textContent =
+        quantity(data.soLuongDaBan);
+
+    document.getElementById("totalOrders").textContent =
+        quantity(data.tongDonHang);
+
+    document.getElementById("averagePrice").textContent =
+        money(data.giaBanTrungBinh);
+}
+
+// ==================================================
+// 2. BIỂU ĐỒ DOANH THU
+// ==================================================
+function renderRevenueChart(rows) {
+    const canvas = document.getElementById("revenueChart");
+
+    if (!canvas || typeof Chart === "undefined") {
+        return;
+    }
+
+    if (revenueChart) {
+        revenueChart.destroy();
+    }
+
+    const labels = rows.map(function(item) {
+        return item.thang || "";
+    });
+
+    const values = rows.map(function(item) {
+        return Number(item.doanhThu || 0);
+    });
+
+    revenueChart = new Chart(canvas, {
+        type: "line",
+
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Doanh thu",
+                data: values,
+                borderColor: "#27834b",
+                backgroundColor: "rgba(39,131,75,0.12)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: "#27834b"
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return "Doanh thu: " + money(context.raw);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return Number(value).toLocaleString("vi-VN") + " ₫";
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ==================================================
+// 3. TOP SẢN PHẨM
+// ==================================================
+function renderTopProducts(rows) {
+    const body = document.getElementById("topProductsBody");
+
+    if (!rows.length) {
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">Chưa có đơn hàng đã thanh toán hoặc hoàn thành trong khoảng thời gian này.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = rows.map(function(item, index) {
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(item.TenSanPham)}</td>
+                <td>${quantity(item.soLuongBan)}</td>
+                <td class="money">${money(item.doanhThu)}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// ==================================================
+// 4. CƠ SỞ SẢN XUẤT
+// ==================================================
+function renderFacilities(rows) {
+    const body = document.getElementById("facilitiesBody");
+
+    if (!rows.length) {
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">Chưa có cơ sở sản xuất.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = rows.map(function(item, index) {
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(item.TenCoSo)}</td>
+                <td>${quantity(item.soLuongBan)}</td>
+                <td class="money">${money(item.doanhThu)}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// ==================================================
+// 5. VÙNG NGUYÊN LIỆU
+// ==================================================
+function renderRegions(rows) {
+    const body = document.getElementById("regionsBody");
+
+    if (!rows.length) {
+        body.innerHTML =
+            '<tr><td colspan="4" class="empty">Chưa có vùng nguyên liệu.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = rows.map(function(item, index) {
+        return `
+            <tr>
+                <td>${index + 1}</td>
+
+                <td>
+                    <strong>${escapeHTML(item.TenVung)}</strong>
+                    <br>
+                    <small>${escapeHTML(item.TenCoSo || "Chưa có cơ sở")}</small>
+                    <br>
+                    <small>${escapeHTML(item.DiaChi || "")}</small>
+                </td>
+
+                <td>${quantity(item.soLoSanXuat)}</td>
+
+                <td>
+                    ${quantity(item.tongSanLuong)}
+                    ${escapeHTML(item.DonViTinh || "")}
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// ==================================================
+// 6. BIỂU ĐỒ KIỂM ĐỊNH
+// ==================================================
+function renderQuality(data) {
+    const dat = Number(data.soDat || 0);
+    const khongDat = Number(data.soKhongDat || 0);
+    const cho = Number(data.soCho || 0);
+    const tong = Number(data.tongKiemDinh || 0);
+
+    const canvas = document.getElementById("qualityChart");
+
+    if (canvas && typeof Chart !== "undefined") {
+        if (qualityChart) {
+            qualityChart.destroy();
+        }
+
+        const chartData = tong > 0
+            ? [dat, khongDat, cho]
+            : [1];
+
+        const chartLabels = tong > 0
+            ? ["Đạt", "Không đạt", "Chờ kiểm định"]
+            : ["Chưa có dữ liệu"];
+
+        const chartColors = tong > 0
+            ? ["#299653", "#dc6258", "#e9a33a"]
+            : ["#dce5df"];
+
+        qualityChart = new Chart(canvas, {
+            type: "doughnut",
+
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: chartColors,
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (tong === 0) {
+                                    return "Chưa có dữ liệu";
+                                }
+
+                                return context.label + ": " +
+                                    quantity(context.raw) + " lượt";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const summary = document.getElementById("qualitySummary");
+
+    summary.innerHTML = `
+        <div>Đạt<strong>${quantity(dat)}</strong></div>
+        <div>Không đạt<strong>${quantity(khongDat)}</strong></div>
+        <div>Chờ kiểm định<strong>${quantity(cho)}</strong></div>
+        <div>Tổng lượt kiểm định<strong>${quantity(tong)}</strong></div>
+    `;
+}
+
+// ==================================================
+// 7. LỊCH SỬ SẢN XUẤT
+// ==================================================
+function renderHistory(rows) {
+    const body = document.getElementById("historyBody");
+
+    if (!rows.length) {
+        body.innerHTML =
+            '<tr><td colspan="7" class="empty">Chưa có lịch sử sản xuất trong khoảng thời gian này.</td></tr>';
+        return;
+    }
+
+    body.innerHTML = rows.map(function(item, index) {
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(item.TenSanPham || "")}</td>
+                <td>${escapeHTML(item.MaSoLo || "")}</td>
+                <td>${escapeHTML(item.TenCoSo || "")}</td>
+                <td>${escapeHTML(item.TenGiaiDoan || "")}</td>
+                <td>${formatDate(item.NgayBatDau || item.NgayTao)}</td>
+                <td>${escapeHTML(item.DiaDiem || "")}</td>
+            </tr>
+        `;
+    }).join("");
+}
+
+// ==================================================
+// ĐỊNH DẠNG NGÀY
+// ==================================================
+function formatDate(value) {
+    if (!value) {
+        return "";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value).slice(0, 10);
+    }
+
+    return date.toLocaleDateString("vi-VN");
+}
+
+// ==================================================
+// XUẤT EXCEL
+// ==================================================
+function exportExcel() {
+    if (!dashboardData) {
+        showMessage("Chưa có dữ liệu để xuất báo cáo.", "error");
+        return;
+    }
+
+    if (typeof XLSX === "undefined") {
+        showMessage("Không tải được thư viện Excel.", "error");
+        return;
+    }
+
+    const overview = dashboardData.overview || {};
+    const workbook = XLSX.utils.book_new();
+
+    const summary = [
+        ["BÁO CÁO KINH DOANH NÔNG SẢN OCOP"],
+        ["Tổng doanh thu", Number(overview.tongDoanhThu || 0)],
+        ["Số lượng đã bán", Number(overview.soLuongDaBan || 0)],
+        ["Tổng đơn hàng", Number(overview.tongDonHang || 0)],
+        ["Giá bán trung bình", Number(overview.giaBanTrungBinh || 0)]
+    ];
+
+    const products = [
+        ["Sản phẩm", "Số lượng bán", "Doanh thu"],
+        ...(dashboardData.topProducts || []).map(function(item) {
+            return [
+                item.TenSanPham,
+                Number(item.soLuongBan || 0),
+                Number(item.doanhThu || 0)
+            ];
+        })
+    ];
+
+    const facilities = [
+        ["Cơ sở sản xuất", "Số lượng bán", "Doanh thu"],
+        ...(dashboardData.facilities || []).map(function(item) {
+            return [
+                item.TenCoSo,
+                Number(item.soLuongBan || 0),
+                Number(item.doanhThu || 0)
+            ];
+        })
+    ];
+
+    const regions = [
+        ["Vùng nguyên liệu", "Cơ sở", "Địa chỉ", "Số lô", "Tổng sản lượng"],
+        ...(dashboardData.regions || []).map(function(item) {
+            return [
+                item.TenVung,
+                item.TenCoSo,
+                item.DiaChi,
+                Number(item.soLoSanXuat || 0),
+                Number(item.tongSanLuong || 0)
+            ];
+        })
+    ];
+
+    const history = [
+        ["Sản phẩm", "Mã lô", "Cơ sở", "Giai đoạn", "Ngày thực hiện", "Địa điểm"],
+        ...(dashboardData.productionHistory || []).map(function(item) {
+            return [
+                item.TenSanPham,
+                item.MaSoLo,
+                item.TenCoSo,
+                item.TenGiaiDoan,
+                item.NgayBatDau || item.NgayTao,
+                item.DiaDiem
+            ];
+        })
+    ];
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.aoa_to_sheet(summary),
+        "Tong quan"
+    );
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.aoa_to_sheet(products),
+        "San pham"
+    );
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.aoa_to_sheet(facilities),
+        "Co so"
+    );
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.aoa_to_sheet(regions),
+        "Vung nguyen lieu"
+    );
+
+    XLSX.utils.book_append_sheet(
+        workbook,
+        XLSX.utils.aoa_to_sheet(history),
+        "Lich su san xuat"
+    );
+
+    XLSX.writeFile(
+        workbook,
+        "Bao_cao_kinh_doanh_OCOP.xlsx"
+    );
+}
+
+// ==================================================
+// XUẤT PDF
+// ==================================================
+function exportPDF() {
+    window.print();
+}
+
+// ==================================================
+// KHỞI TẠO TRANG
+// ==================================================
+document.addEventListener("DOMContentLoaded", function() {
+    setDefaultDates();
+
+    loadDashboard();
+
+    // Tự động cập nhật dữ liệu mỗi 30 giây
+    setInterval(function() {
+        loadDashboard();
+    }, 30000);
+});
+</script>
+
+</body>
+</html>

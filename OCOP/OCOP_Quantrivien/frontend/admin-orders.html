@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý đơn hàng - OCOP</title>
+    <link rel="stylesheet" href="css/admin-orders.css">
+</head>
+<body>
+
+<div class="page">
+    <header class="header">
+        <div>
+            <h1>Quản lý đơn hàng</h1>
+            <p>Theo dõi đơn mua hàng và xác nhận thanh toán</p>
+        </div>
+
+        <div class="header-actions">
+            <a href="thong-ke-bao-cao.html">Thống kê báo cáo</a>
+            <button id="refreshBtn">Làm mới</button>
+        </div>
+    </header>
+
+    <section class="summary">
+        <div class="summary-card">
+            <span>Tổng đơn hàng</span>
+            <strong id="totalOrders">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Chờ xác nhận</span>
+            <strong id="waitingOrders">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Đã thanh toán</span>
+            <strong id="paidOrders">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Đã hoàn thành</span>
+            <strong id="completedOrders">0</strong>
+        </div>
+
+        <div class="summary-card revenue-card">
+            <span>Doanh thu đã ghi nhận</span>
+            <strong id="totalRevenue">0 ₫</strong>
+        </div>
+    </section>
+
+    <section class="filter-panel">
+        <label for="statusFilter">Lọc theo trạng thái</label>
+
+        <select id="statusFilter">
+            <option value="">Tất cả đơn hàng</option>
+            <option value="cho_xac_nhan">Chờ xác nhận</option>
+            <option value="da_xac_nhan">Đã xác nhận</option>
+            <option value="da_thanh_toan">Đã thanh toán</option>
+            <option value="hoan_thanh">Hoàn thành</option>
+            <option value="da_huy">Đã hủy</option>
+        </select>
+    </section>
+
+    <div id="message" class="message"></div>
+
+    <section id="ordersContainer" class="orders-container">
+        <p class="loading">Đang tải danh sách đơn hàng...</p>
+    </section>
+</div>
+
+<script src="js/admin-orders.js"></script>
+</body>
+</html>

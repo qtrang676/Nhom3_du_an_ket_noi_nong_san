@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SÀN KẾT NỐI NÔNG SẢN </title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Thêm FontAwesome để lấy icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS cho thanh Header Dropdown (Đồng bộ với trang Sản phẩm) */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background: #d4edda;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #333;
+            font-weight: bold;
+            font-size: 15px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: #2e7d32;
+        }
+
+        .user-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-dropdown-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .user-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: #fff;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            z-index: 100;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .user-dropdown-content.show {
+            display: block;
+        }
+
+        .user-dropdown-content a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            font-size: 14px;
+            font-weight: normal;
+            border-bottom: 1px solid #eee;
+        }
+
+        .user-dropdown-content a:hover {
+            background-color: #f1f8e9;
+            color: #2e7d32;
+        }
+
+        .user-dropdown-content a i {
+            margin-right: 8px;
+            width: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div style="font-size: 24px; font-weight: bold; color: #2e7d32;">🌿 OCOP</div>
+        <nav>
+            <a href="index.html" style="color: #2e7d32;">TRANG CHỦ</a>
+            <a href="products.html">SẢN PHẨM</a>
+            <a href="trace-product.html">TRA CỨU</a>
+            <a href="scan-qr.html">QUÉT QR</a>
+            <a href="AI-du-bao-gia.html">DỰ BÁO GIÁ AI</a>
+
+            <!-- KHU VỰC CHƯA ĐĂNG NHẬP -->
+            <div id="guest-menu" style="display: inline-flex; gap: 15px;">
+                <a href="login.html">ĐĂNG NHẬP</a>
+                <a href="register.html">ĐĂNG KÝ</a>
+            </div>
+
+            <!-- KHU VỰC ĐÃ ĐĂNG NHẬP (Dropdown) -->
+            <div id="user-menu" style="display: none;">
+                <div class="user-dropdown">
+                    <button class="user-dropdown-btn" onclick="toggleMenu(event)">
+                        Xin chào, <span id="user-name-display">User</span> <i class="fas fa-caret-down"></i>
+                    </button>
+                    <div class="user-dropdown-content" id="dropdown-content">
+                        <a href="profile.html"><i class="fas fa-user-circle"></i> Thông tin tài khoản</a>
+                        <a href="change-password.html"><i class="fas fa-key"></i> Đổi mật khẩu</a>
+                        <a href="history.html"><i class="fas fa-history"></i> Lịch sử mua hàng</a>
+                        <a href="track-order.html"><i class="fas fa-truck"></i> Theo dõi đơn hàng</a>
+                        <a href="#" id="btn-logout" style="color: #d32f2f;"><i class="fas fa-sign-out-alt"></i> Đăng
+                            xuất</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIỎ HÀNG -->
+            <a href="cart.html" style="position: relative;">
+                <i class="fas fa-shopping-cart"></i> Giỏ hàng
+                <span id="cart-count"
+                    style="position: absolute; top: -10px; right: -15px; background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 12px;">0</span>
+            </a>
+        </nav>
+    </header>
+
+    <section class="hero"></section>
+    <section class="title-section">
+        <h1>SÀN KẾT NỐI NÔNG SẢN</h1>
+        <p>“Giải pháp minh bạch cho sản phẩm Việt”</p>
+    </section>
+    <section class="search-area">
+        <input type="text" id="searchInput" class="search-box" placeholder="Nhập tên sản phẩm hoặc mã truy xuất">
+        <button class="btn btn-search" onclick="timKiem()">TÌM KIẾM</button>
+        <button class="btn btn-qr" onclick="quetQR()">QUÉT QR</button>
+    </section>
+    <section class="products" id="product-list"></section>
+    <footer>
+        <div class="footer-left">
+            <h3>HỆ THỐNG TRUY XUẤT NGUỒN GỐC NÔNG SẢN OCOP</h3>
+            <p>© 2026 OCOP Traceability</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+
+    <!-- ĐOẠN JS XỬ LÝ MENU DROPDOWN -->
+    <script>
+        // Nút TÌM KIẾM: nhập mã lô thì mở trang truy xuất, nhập tên thì lọc sản phẩm
+        function timKiem() {
+            const tuKhoa = document.getElementById('searchInput').value.trim();
+
+            if (/^(OCOP_TRACE:|LO-)/i.test(tuKhoa)) {
+                const maLo = tuKhoa.replace(/^OCOP_TRACE:/i, '').trim();
+                window.location.href = 'trace-result.html?code=' + encodeURIComponent(maLo);
+                return;
+            }
+
+            document.querySelectorAll('#product-list .product-card').forEach(function (the) {
+                const ten = the.querySelector('.product-name').textContent.toLowerCase();
+                the.style.display = ten.includes(tuKhoa.toLowerCase()) ? '' : 'none';
+            });
+        }
+
+        // Nút QUÉT QR
+        function quetQR() {
+            window.location.href = 'scan-qr.html';
+        }
+
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dropdown-content');
+            if (menu) menu.classList.toggle('show');
+        }
+
+        window.onclick = function (event) {
+            const menu = document.getElementById('dropdown-content');
+            if (menu && menu.classList.contains('show')) {
+                if (!event.target.closest('.user-dropdown')) {
+                    menu.classList.remove('show');
+                }
+            }
+        }
+    </script>
+    <script src="js/account-menu.js"></script>
+    <script src="js/role-ui.js"></script>
+</body>
+
+</html>

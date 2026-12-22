@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh toán - OCOP</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 15px;
+            display: flex;
+            gap: 30px;
+        }
+
+        .checkout-form {
+            flex: 1.5;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .order-summary {
+            flex: 1;
+            background: #f9fbe7;
+            padding: 25px;
+            border-radius: 8px;
+            height: fit-content;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .payment-methods {
+            margin-top: 20px;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .payment-method input {
+            margin-right: 10px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ccc;
+            font-size: 18px;
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background: #388e3c;
+        }
+
+        .btn-submit:disabled {
+            background: #a5d6a7;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header
+        style="display: flex; justify-content: space-between; align-items: center; padding: 15px 50px; background: #d4edda;">
+        <div style="font-size: 24px; font-weight: bold; color: #2e7d32;">🌿 OCOP</div>
+        <nav style="display: flex; gap: 20px;">
+            <a href="index.html" style="text-decoration: none; color: #333; font-weight: bold;">TRANG CHỦ</a>
+            <a href="products.html" style="text-decoration: none; color: #333; font-weight: bold;">SẢN PHẨM</a>
+            <a href="cart.html" style="text-decoration: none; color: #333; font-weight: bold;">🛒 Giỏ hàng</a>
+        </nav>
+    </header>
+
+    <div class="checkout-container">
+        <!-- CỘT TRÁI: FORM ĐIỀN THÔNG TIN -->
+        <div class="checkout-form">
+            <h2 style="color: #2e7d32; margin-bottom: 20px;">THÔNG TIN ĐẶT HÀNG</h2>
+
+            <form id="checkoutForm">
+                <!-- KHU VỰC CHỌN ĐỊA CHỈ ĐÃ LƯU -->
+                <div class="form-group" id="savedAddressGroup"
+                    style="display: none; margin-bottom: 20px; background: #f1f8e9; padding: 15px; border-radius: 5px;">
+                    <label style="color: #2e7d32;">Chọn địa chỉ nhận hàng đã lưu:</label>
+                    <select id="savedAddressSelect" onchange="fillAddressFromSaved()" style="margin-bottom: 10px;">
+                        <!-- JS sẽ đổ danh sách địa chỉ vào đây -->
+                    </select>
+                    <p style="font-size: 13px; color: #666; margin: 0;">Hoặc bạn có thể nhập địa chỉ mới ở bên dưới.</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Họ và tên người nhận <span style="color:red">*</span></label>
+                    <input type="text" id="hoTen" required placeholder="Nhập họ tên...">
+                </div>
+
+                <div class="form-group">
+                    <label>Số điện thoại <span style="color:red">*</span></label>
+                    <input type="tel" id="soDienThoai" required placeholder="Nhập số điện thoại...">
+                </div>
+
+                <div class="form-group">
+                    <label>Địa chỉ giao hàng <span style="color:red">*</span></label>
+                    <textarea id="diaChi" rows="3" required
+                        placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Ghi chú (Tùy chọn)</label>
+                    <textarea id="ghiChu" rows="2" placeholder="Lưu ý cho người bán..."></textarea>
+                </div>
+
+                <!-- KHU VỰC PHƯƠNG THỨC THANH TOÁN ĐÃ CẬP NHẬT MÃ QR -->
+                <div class="payment-methods">
+                    <label style="font-weight: bold; margin-bottom: 10px; display: block;">Phương thức thanh
+                        toán</label>
+                    <label class="payment-method">
+                        <input type="radio" name="payment" value="cod" checked onchange="toggleQR()">
+                        <span>Thanh toán khi nhận hàng (COD)</span>
+                    </label>
+                    <label class="payment-method">
+                        <input type="radio" name="payment" value="bank" onchange="toggleQR()">
+                        <span>Chuyển khoản ngân hàng (Quét mã QR)</span>
+                    </label>
+
+                    <!-- KHU VỰC HIỂN THỊ MÃ QR (MẶC ĐỊNH ẨN) -->
+                    <div id="qr-payment-area"
+                        style="display: none; text-align: center; margin-top: 15px; padding: 15px; border: 1px dashed #4caf50; border-radius: 8px; background: #fff;">
+                        <p style="margin: 0 0 10px 0; font-weight: bold; color: #2e7d32;">Quét mã QR để thanh toán</p>
+                        <img id="qr-code-img" src="" alt="Mã QR thanh toán"
+                            style="width: 200px; height: 200px; object-fit: contain;">
+                        <p style="font-size: 13px; color: #666; margin-top: 10px;">Ngân hàng: Vietcombank<br>Số TK:
+                            123456789<br>Chủ TK: OCOP NONG SAN</p>
+                        <p style="font-size: 12px; color: #d32f2f; font-style: italic;">(Lưu ý: Đây là mã QR mô phỏng để
+                            test chức năng, không phải giao dịch thật)</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btnDatHang">XÁC NHẬN ĐẶT HÀNG</button>
+            </form>
+        </div>
+
+        <!-- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG -->
+        <div class="order-summary">
+            <h3 style="color: #2e7d32; margin-bottom: 15px; border-bottom: 2px solid #c8e6c9; padding-bottom: 10px;">ĐƠN
+                HÀNG CỦA BẠN</h3>
+            <div id="summary-items">
+                <!-- JS đổ danh sách sản phẩm vào đây -->
+            </div>
+            <div class="summary-total">
+                <span>Tổng cộng:</span>
+                <span id="summary-total-price">0 đ</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/checkout.js"></script>
+    <script src="js/role-ui.js"></script>
+</body>
+
+</html>

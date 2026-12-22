@@ -1,0 +1,16 @@
+HUONG DAN CAP NHAT PHAN THANH VIEN 1
+
+1) Sao luu database hien tai truoc khi cap nhat.
+2) Mo phpMyAdmin/MySQL, chon dung database dang duoc cau hinh trong backend/.env.
+3) Chay backend/sql/migrate_roles_and_product_review.sql. Script khong xoa tai khoan/bang cu; no them cot LyDoTuChoi neu chua co va chuyen cac tai khoan vai tro can_bo_kiem_dinh/co_quan_quan_ly sang vai tro admin. Dong vai_tro cu van duoc giu lai.
+4) De AI co du lieu, chay du_lieu_AI/them_bang_ai_sql.sql neu hai bang lich_su_gia va mua_vu_san_pham chua ton tai; sau do nap gia vao lich_su_gia (toi thieu 3 moc gia moi san pham).
+5) Them OPENAI_API_KEY=... va OPENAI_MODEL=gpt-4o-mini vao backend/.env. Khong chia se API key va khong dua key vao frontend.
+6) Trong backend: npm install (neu can), npm run dev.
+7) Dang nhap Admin, vao admin-product-review.html de duyet; vao ai-forecast.html va nhap MaSanPham de xem du bao.
+8) Kiem tra tai khoan nguoi mua dang ky moi co the dang nhap; tai khoan Nong dan/HTX moi se o trang thai cho_duyet. Khach vang lai van xem san pham cong khai.
+
+LUU Y
+- Ma vai tro co_so_san_xuat duoc giu nguyen trong CSDL de khong gay dut lien ket; giao dien hien thi la Nong dan/HTX.
+- Cac vai tro cu khong bi xoa. Tai khoan nhan vien kiem dinh/co quan quan ly duoc chuyen MaVaiTro sang admin bang migration, giu nguyen MaNguoiDung va du lieu lien quan.
+- Neu database thuc te chua co cot TrangThai='cho_duyet' trong nguoi_dung, can doi chieu schema hien tai truoc khi dang ky Nong dan/HTX.
+- Du bao so hoc la trung binh truot co dieu chinh mua vu; OpenAI chi phan tich/giai thich, khong tu tao gia du bao.

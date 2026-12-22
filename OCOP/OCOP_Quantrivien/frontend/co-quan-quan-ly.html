@@ -1,0 +1,928 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống quản lý và giám sát OCOP</title>
+
+    <link rel="stylesheet" href="css/co-quan-quan-ly.css">
+
+    <!-- Thư viện biểu đồ Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7f5;
+            color: #26352b;
+        }
+
+        .topbar {
+            background: #14532d;
+            color: white;
+            padding: 0 4%;
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .topbar nav {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .topbar nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 25px 0;
+        }
+
+        .topbar nav a:hover {
+            color: #bbf7d0;
+        }
+
+        .account {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #14532d;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1450px;
+            margin: 25px auto;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #166534, #15803d);
+            color: white;
+            padding: 30px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+        }
+
+        .welcome h1 {
+            margin: 0 0 10px;
+            font-size: 25px;
+        }
+
+        .welcome p {
+            margin: 0;
+            line-height: 1.6;
+            color: #dcfce7;
+        }
+
+        .section {
+            margin: 32px 0;
+            scroll-margin-top: 90px;
+        }
+
+        .section-title {
+            font-size: 21px;
+            color: #14532d;
+            margin: 0 0 18px;
+        }
+
+        /* THỐNG KÊ */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 17px;
+            margin: 22px 0;
+        }
+
+        .stat {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            border-left: 4px solid #16a34a;
+        }
+
+        .stat p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0 0 12px;
+        }
+
+        .stat h2 {
+            color: #14532d;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        /* KHUNG BIỂU ĐỒ */
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin: 22px 0;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 18px rgba(20,83,45,.07);
+            border: 1px solid #edf2ee;
+            min-width: 0;
+        }
+
+        .chart-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .chart-heading h3 {
+            color: #14532d;
+            font-size: 17px;
+            margin: 0 0 7px;
+        }
+
+        .chart-heading p {
+            color: #84918a;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .chart-number {
+            background: #dcfce7;
+            color: #166534;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .doughnut-container {
+            max-width: 420px;
+            margin: 0 auto;
+        }
+
+        /* BẢNG DỮ LIỆU */
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .panel h3 {
+            color: #14532d;
+            margin: 0 0 18px;
+            font-size: 17px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            color: #14532d;
+            font-size: 21px;
+        }
+
+        .search {
+            width: 260px;
+            max-width: 100%;
+            padding: 10px 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .search:focus {
+            border-color: #16a34a;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #ecfdf3;
+            color: #14532d;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8faf9;
+        }
+
+        .view-btn {
+            border: none;
+            background: #15803d;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .view-btn:hover {
+            background: #166534;
+        }
+
+        /* LỊCH SỬ */
+
+        .history {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 18px;
+            min-height: 60px;
+        }
+
+        .history-item {
+            border-left: 3px solid #16a34a;
+            padding: 10px 15px;
+            margin-bottom: 12px;
+            background: #f8faf9;
+            border-radius: 5px;
+        }
+
+        .history-item p {
+            margin: 7px 0;
+            color: #475569;
+        }
+
+        .history-item small {
+            color: #64748b;
+        }
+
+        /* THÔNG BÁO */
+
+        .error {
+            display: none;
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin: 18px 0;
+            white-space: pre-line;
+        }
+
+        footer {
+            background: #14532d;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 40px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                padding: 15px 4%;
+            }
+
+            .topbar nav {
+                order: 3;
+                width: 100%;
+                gap: 15px;
+            }
+
+            .topbar nav a {
+                padding: 5px 0;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+
+            .section-head {
+                align-items: stretch;
+            }
+
+            .search {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- THANH ĐIỀU HƯỚNG -->
+    <header class="topbar">
+
+        <div class="brand">
+            OCOP | CƠ QUAN QUẢN LÝ
+        </div>
+
+       <nav>
+    <a href="#tong-quan">Tổng quan</a>
+
+    <a href="#bao-cao">Báo cáo</a>
+
+    <a href="statistics.html">
+        Thống kê & báo cáo
+    </a>
+
+    <a href="#vung-nguyen-lieu">Vùng nguyên liệu</a>
+
+    <a href="#lo-san-xuat">Lô sản xuất</a>
+
+    <a href="#kiem-dinh">Kiểm định</a>
+
+    <a href="#chung-nhan">Chứng nhận</a>
+</nav>
+
+        <div class="account">
+            <span id="userName">Cơ quan quản lý</span>
+            <button class="logout-btn" id="logoutBtn">
+                Đăng xuất
+            </button>
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- GIỚI THIỆU -->
+        <section class="welcome" id="tong-quan">
+
+            <h1>Hệ thống quản lý và giám sát OCOP</h1>
+
+            <p>
+                Theo dõi tình hình sản xuất, quản lý vùng nguyên liệu,
+                giám sát kiểm định chất lượng và chứng nhận sản phẩm OCOP.
+            </p>
+
+        </section>
+
+
+        <!-- THÔNG BÁO LỖI -->
+        <div id="errorBox" class="error"></div>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;color:#64748b;font-size:13px">
+    <span id="lastUpdated">Chưa cập nhật dữ liệu</span>
+    <span id="autoRefreshStatus">Tự động cập nhật sau mỗi 30 giây</span>
+</div>
+
+        <!-- THỐNG KÊ TỔNG QUAN -->
+        <section class="section">
+
+            <h2 class="section-title">
+                Tổng quan hệ thống
+            </h2>
+
+            <div class="stats">
+
+                <div class="stat">
+                    <p>Tổng số lô sản xuất</p>
+                    <h2 id="totalLots">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Tổng lượt kiểm định</p>
+                    <h2 id="totalChecks">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Lượt kiểm định đạt</p>
+                    <h2 id="passedLots">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Tỷ lệ kiểm định đạt</p>
+                    <h2 id="passRate">0%</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Lượt kiểm định không đạt</p>
+                    <h2 id="failedLots">0</h2>
+                </div>
+
+                <div class="stat">
+                    <p>Chứng nhận còn hiệu lực</p>
+                    <h2 id="validCerts">0</h2>
+                </div>
+                <div class="stat">
+    <p>Lô đang sản xuất</p>
+    <h2 id="producingLots">0</h2>
+</div>
+
+<div class="stat">
+    <p>Lô đã hoàn thành</p>
+    <h2 id="completedLots">0</h2>
+</div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BIỂU ĐỒ KIỂM ĐỊNH -->
+        <section class="section">
+
+            <h2 class="section-title">
+                Tình hình kiểm định chất lượng
+            </h2>
+
+            <div class="chart-card">
+
+                <div class="chart-heading">
+                    <div>
+                        <h3>Kết quả kiểm định sản phẩm</h3>
+                        <p>Thống kê theo số lượt kiểm định</p>
+                    </div>
+
+                    <span class="chart-number">04</span>
+                </div>
+
+                <div class="chart-container doughnut-container">
+                    <canvas id="inspectionChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BÁO CÁO VÀ 4 BIỂU ĐỒ -->
+        <section class="section" id="bao-cao">
+
+            <h2 class="section-title">
+                Báo cáo và thống kê sản xuất OCOP
+            </h2>
+<div class="panel">
+    <div class="section-head">
+        <h3>Bộ lọc báo cáo</h3>
+
+        <button class="view-btn" id="exportExcelBtn">
+            Xuất báo cáo Excel
+        </button>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+
+        <select id="filterMonth" class="search">
+            <option value="">Tất cả các tháng</option>
+        </select>
+
+        <select id="filterQuarter" class="search">
+            <option value="">Tất cả các quý</option>
+            <option value="1">Quý 1</option>
+            <option value="2">Quý 2</option>
+            <option value="3">Quý 3</option>
+            <option value="4">Quý 4</option>
+        </select>
+
+        <select id="filterYear" class="search">
+            <option value="">Tất cả các năm</option>
+        </select>
+
+        <button class="view-btn" id="resetFilterBtn">
+            Xóa bộ lọc
+        </button>
+
+    </div>
+
+    <p style="font-size:12px;color:#64748b;margin-bottom:0">
+        Có thể chọn tháng, quý hoặc năm để lọc dữ liệu báo cáo.
+        Nếu không chọn, hệ thống hiển thị toàn bộ dữ liệu.
+    </p>
+</div>
+            <div class="chart-grid">
+
+                <!-- BIỂU ĐỒ 1 -->
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Sản lượng sản xuất theo thời gian</h3>
+                            <p>Theo dõi sản lượng qua từng tháng</p>
+                        </div>
+
+                        <span class="chart-number">01</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- BIỂU ĐỒ 2 -->
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Sản lượng theo vùng nguyên liệu</h3>
+                            <p>So sánh sản lượng giữa các vùng</p>
+                        </div>
+
+                        <span class="chart-number">02</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="regionChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- BIỂU ĐỒ 3 -->
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Sản lượng theo cơ sở sản xuất</h3>
+                            <p>Thống kê sản lượng từng cơ sở</p>
+                        </div>
+
+                        <span class="chart-number">03</span>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="facilityChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <!-- BIỂU ĐỒ 4 -->
+                <div class="chart-card">
+
+                    <div class="chart-heading">
+                        <div>
+                            <h3>Kết quả kiểm định chất lượng</h3>
+                            <p>Tỷ lệ đạt, không đạt và chờ kiểm định</p>
+                        </div>
+
+                        <span class="chart-number">04</span>
+                    </div>
+
+                    <div class="chart-container doughnut-container">
+                        <canvas id="inspectionChartReport"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- BẢNG BÁO CÁO -->
+            <div class="panel">
+
+                <h3>Báo cáo tổng hợp sản lượng</h3>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Vùng nguyên liệu</th>
+                                <th>Cơ sở sản xuất</th>
+                                <th>Số lô sản xuất</th>
+                                <th>Tổng sản lượng</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="reportBody">
+                            <tr>
+                                <td colspan="5">
+                                    Đang tải dữ liệu...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- VÙNG NGUYÊN LIỆU -->
+        <section class="section" id="vung-nguyen-lieu">
+
+            <div class="section-head">
+
+                <h2>Quản lý vùng nguyên liệu</h2>
+
+                <input
+                    type="text"
+                    id="regionSearch"
+                    class="search"
+                    placeholder="Tìm kiếm vùng nguyên liệu..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tên vùng</th>
+                            <th>Địa chỉ</th>
+                            <th>Diện tích</th>
+                            <th>Mã cơ sở</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="regionsBody">
+                        <tr>
+                            <td colspan="5">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- LÔ SẢN XUẤT -->
+        <section class="section" id="lo-san-xuat">
+
+            <div class="section-head">
+
+                <h2>Giám sát lô sản xuất</h2>
+
+                <input
+                    type="text"
+                    id="lotSearch"
+                    class="search"
+                    placeholder="Tìm kiếm mã lô, sản phẩm..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Mã số lô</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Vùng nguyên liệu</th>
+                            <th>Cơ sở sản xuất</th>
+                            <th>Ngày sản xuất</th>
+                            <th>Ngày thu hoạch</th>
+                            <th>Sản lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="lotsBody">
+                        <tr>
+                            <td colspan="9">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- LỊCH SỬ SẢN XUẤT -->
+            <div class="panel" style="margin-top:20px;">
+
+                <h3>Lịch sử sản xuất chi tiết</h3>
+
+                <div id="historyBox" class="history">
+                    Chọn một lô sản xuất để xem lịch sử.
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- KIỂM ĐỊNH -->
+        <section class="section" id="kiem-dinh">
+
+            <div class="section-head">
+
+                <h2>Lịch sử kiểm định chất lượng</h2>
+
+                <input
+                    type="text"
+                    id="checkSearch"
+                    class="search"
+                    placeholder="Tìm kiếm phiếu kiểm định..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Mã kiểm định</th>
+                            <th>Mã số lô</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Đơn vị kiểm định</th>
+                            <th>Ngày kiểm định</th>
+                            <th>Kết quả</th>
+                            <th>Chỉ tiêu kiểm định</th>
+                            <th>Nội dung kết quả</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="checksBody">
+                        <tr>
+                            <td colspan="8">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+<section class="section" id="canh-bao-chung-nhan">
+    <div class="panel">
+        <h3>⚠️ Cảnh báo chứng nhận sắp hết hạn</h3>
+
+        <p style="color:#64748b;font-size:13px">
+            Danh sách chứng nhận đã hết hạn hoặc sẽ hết hạn
+            trong vòng 30 ngày.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Số chứng nhận</th>
+                        <th>Ngày hết hạn</th>
+                        <th>Tình trạng</th>
+                    </tr>
+                </thead>
+
+                <tbody id="certWarningBody">
+                    <tr>
+                        <td colspan="4">Đang tải dữ liệu...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+        <!-- CHỨNG NHẬN -->
+        <section class="section" id="chung-nhan">
+
+            <div class="section-head">
+
+                <h2>Quản lý chứng nhận OCOP</h2>
+
+                <input
+                    type="text"
+                    id="certSearch"
+                    class="search"
+                    placeholder="Tìm kiếm chứng nhận..."
+                >
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tên sản phẩm</th>
+                            <th>Số chứng nhận</th>
+                            <th>Tên chứng nhận</th>
+                            <th>Đơn vị cấp</th>
+                            <th>Ngày cấp</th>
+                            <th>Ngày hết hạn</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="certsBody">
+                        <tr>
+                            <td colspan="7">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- CHÂN TRANG -->
+    <footer>
+        Hệ thống truy xuất nguồn gốc và quản lý sản phẩm OCOP
+        <br>
+        Cơ quan quản lý | © 2026
+    </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="js/co-quan-quan-ly.js"></script>
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin tài khoản - OCOP</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .profile-container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-header {
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .profile-header h2 {
+            color: #2e7d32;
+            margin: 0;
+        }
+
+        .info-group {
+            margin-bottom: 15px;
+            display: flex;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            width: 150px;
+        }
+
+        .info-value {
+            color: #333;
+            flex: 1;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #2e7d32;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <h2>THÔNG TIN TÀI KHOẢN</h2>
+        </div>
+
+        <div id="profile-data">
+            <!-- Dữ liệu sẽ được JS đổ vào đây -->
+            <p style="text-align: center;">Đang tải thông tin...</p>
+        </div>
+
+        <!-- KHU VỰC SỔ ĐỊA CHỈ -->
+        <div style="margin-top: 40px; border-top: 2px solid #e0e0e0; padding-top: 20px;">
+            <h3 style="color: #2e7d32; margin-bottom: 15px;">SỔ ĐỊA CHỈ CỦA BẠN</h3>
+
+            <!-- Form thêm địa chỉ mới -->
+            <div style="background: #f1f8e9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; margin-bottom: 10px; color: #333;">Thêm địa chỉ mới</h4>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <input type="text" id="newTenNguoiNhan" placeholder="Tên người nhận"
+                        style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                    <input type="text" id="newSoDienThoai" placeholder="Số điện thoại"
+                        style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                </div>
+                <textarea id="newDiaChi"
+                    placeholder="Địa chỉ chi tiết (Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành)" rows="2"
+                    style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-bottom: 10px; box-sizing: border-box;"></textarea>
+                <button onclick="addNewAddress()"
+                    style="padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 5px; font-weight: bold; cursor: pointer;">Lưu
+                    địa chỉ</button>
+            </div>
+
+            <!-- Danh sách địa chỉ đã lưu -->
+            <div id="address-list">
+                <p>Đang tải địa chỉ...</p>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="index.html" class="btn-back">Quay lại trang chủ</a>
+        </div>
+    </div>
+
+    <script>
+        let currentUserId = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const userJson = localStorage.getItem('ocopUser') || localStorage.getItem('user');
+            const container = document.getElementById('profile-data');
+
+            if (!userJson) {
+                container.innerHTML = '<p style="text-align: center; color: red;">Bạn chưa đăng nhập. Vui lòng đăng nhập lại!</p>';
+                return;
+            }
+
+            const user = JSON.parse(userJson);
+            currentUserId = user.id || user.MaNguoiDung;
+
+            // 1. Hiển thị thông tin cá nhân
+            container.innerHTML = `
+                <div class="info-group">
+                    <div class="info-label">Tên đăng nhập:</div>
+                    <div class="info-value">${user.tenDangNhap || 'Chưa cập nhật'}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Họ và tên:</div>
+                    <div class="info-value">${user.hoTen || 'Chưa cập nhật'}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Email:</div>
+                    <div class="info-value">${user.email || 'Chưa cập nhật'}</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Mã cơ sở (nếu có):</div>
+                    <div class="info-value">${user.maCoSo || 'Không có'}</div>
+                </div>
+            `;
+
+            // 2. Tải danh sách địa chỉ
+            loadAddressList();
+        });
+
+        // HÀM LẤY DANH SÁCH ĐỊA CHỈ
+        async function loadAddressList() {
+            const container = document.getElementById('address-list');
+            try {
+                const response = await fetch(`http://localhost:3000/api/addresses/${currentUserId}`);
+                const result = await response.json();
+
+                if (result.success && result.data.length > 0) {
+                    let html = "";
+                    result.data.forEach(addr => {
+                        html += `
+                            <div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: bold; margin-bottom: 5px;">${addr.TenNguoiNhan} - ${addr.SoDienThoai}</div>
+                                    <div style="color: #555;">${addr.DiaChi}</div>
+                                </div>
+                                <button onclick="deleteAddress(${addr.MaDiaChi})" style="background: #f44336; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer;">Xóa</button>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="color: #666; font-style: italic;">Bạn chưa có địa chỉ nào được lưu.</p>';
+                }
+            } catch (error) {
+                container.innerHTML = '<p style="color: red;">Lỗi tải danh sách địa chỉ.</p>';
+            }
+        }
+
+        // HÀM THÊM ĐỊA CHỈ MỚI
+        async function addNewAddress() {
+            const ten = document.getElementById('newTenNguoiNhan').value.trim();
+            const sdt = document.getElementById('newSoDienThoai').value.trim();
+            const diachi = document.getElementById('newDiaChi').value.trim();
+
+            if (!ten || !sdt || !diachi) {
+                alert("Vui lòng nhập đầy đủ thông tin địa chỉ!");
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/addresses', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        MaNguoiDung: currentUserId,
+                        TenNguoiNhan: ten,
+                        SoDienThoai: sdt,
+                        DiaChi: diachi
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert("Thêm địa chỉ thành công!");
+                    // Xóa trắng form
+                    document.getElementById('newTenNguoiNhan').value = '';
+                    document.getElementById('newSoDienThoai').value = '';
+                    document.getElementById('newDiaChi').value = '';
+                    // Tải lại danh sách
+                    loadAddressList();
+                } else {
+                    alert("Lỗi: " + result.message);
+                }
+            } catch (error) {
+                alert("Lỗi kết nối đến server.");
+            }
+        }
+
+        // HÀM XÓA ĐỊA CHỈ
+        async function deleteAddress(id) {
+            if (!confirm("Bạn có chắc muốn xóa địa chỉ này?")) return;
+
+            try {
+                const response = await fetch(`http://localhost:3000/api/addresses/${id}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+
+                if (result.success) {
+                    loadAddressList(); // Tải lại danh sách sau khi xóa
+                } else {
+                    alert("Lỗi: " + result.message);
+                }
+            } catch (error) {
+                alert("Lỗi kết nối đến server.");
+            }
+        }
+    </script>
+    <script src="js/account-menu.js"></script>
+</body>
+
+</html>

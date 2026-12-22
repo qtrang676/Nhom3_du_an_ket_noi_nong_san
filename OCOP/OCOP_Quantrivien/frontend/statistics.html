@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Thống kê và báo cáo | OCOP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/statistics.css">
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a class="brand" href="index.html">
+            <span class="brand-mark">🌿</span>
+
+            <span>
+                <b>OCOP</b>
+                <small>TRACEABILITY SYSTEM</small>
+            </span>
+        </a>
+
+        <div class="side-caption">QUẢN TRỊ HỆ THỐNG</div>
+
+        <a class="side-link" href="admin-users.html">
+            <span>♙</span>
+            Quản lý tài khoản
+        </a>
+
+        <a class="side-link" href="admin-facilities.html">
+            <span>▦</span>
+            Cơ sở sản xuất
+        </a>
+
+        <a class="side-link" href="admin-settings.html">
+            <span>⚙</span>
+            Cấu hình hệ thống
+        </a>
+
+        <div class="side-caption">KINH DOANH & SẢN XUẤT</div>
+
+        <a class="side-link active" href="statistics.html">
+            <span>▥</span>
+            Thống kê & báo cáo
+        </a>
+
+        <a class="side-link" href="products.html">
+            <span>▧</span>
+            Sản phẩm OCOP
+        </a>
+
+        <a class="side-link" href="lots.html">
+            <span>▤</span>
+            Lô sản xuất
+        </a>
+
+        <a class="side-link" href="regions.html">
+            <span>⌖</span>
+            Vùng nguyên liệu
+        </a>
+
+        <a class="side-link" href="kiem-dinh.html">
+            <span>✓</span>
+            Kiểm định chất lượng
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="avatar">AD</div>
+
+            <div class="user-meta">
+                <b id="sideName">Quản trị hệ thống</b>
+                <small>Quản trị viên</small>
+            </div>
+
+            <button id="logout" title="Đăng xuất">↪</button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="topbar">
+
+            <div>
+                <div class="breadcrumb">
+                    OCOP / <b>THỐNG KÊ & BÁO CÁO</b>
+                </div>
+
+                <h1>Quản trị kinh doanh nông sản</h1>
+
+                <p>
+                    Theo dõi hoạt động kinh doanh, sản xuất và chất lượng
+                    từ dữ liệu hệ thống.
+                </p>
+            </div>
+
+            <div class="top-actions">
+
+                <span class="live-dot">
+                    DỮ LIỆU TRỰC TIẾP
+                </span>
+
+                <button class="btn btn-light" id="refreshBtn">
+                    ↻ Làm mới
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- FILTER -->
+        <section class="filter-panel">
+
+            <div class="filter-title">
+                <b>Bộ lọc báo cáo</b>
+                <span id="updatedAt">Chưa cập nhật</span>
+            </div>
+
+            <div class="filter-controls">
+
+                <label>
+                    Từ ngày
+                    <input type="date" id="fromDate">
+                </label>
+
+                <label>
+                    Đến ngày
+                    <input type="date" id="toDate">
+                </label>
+
+                <button class="btn btn-primary" id="applyFilter">
+                    Áp dụng
+                </button>
+
+                <button class="btn btn-light" id="resetFilter">
+                    30 ngày gần nhất
+                </button>
+
+                <div class="export-actions">
+
+                    <button class="btn btn-outline" id="exportExcel">
+                        ⇩ Xuất Excel
+                    </button>
+
+                    <button class="btn btn-outline" id="exportPdf">
+                        ⇩ Xuất PDF
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p class="range-note" id="rangeText"></p>
+
+            <p class="notice" id="notice" role="alert"></p>
+
+        </section>
+
+
+        <!-- TỔNG QUAN -->
+        <section class="section-heading">
+
+            <div>
+                <h2>Tổng quan kinh doanh</h2>
+
+                <p>
+                    Các đơn đã hoàn thành trong khoảng thời gian chọn.
+                </p>
+            </div>
+
+        </section>
+
+
+        <section class="kpi-grid">
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>DOANH THU</span>
+                    <span class="kpi-icon green">₫</span>
+                </div>
+
+                <strong id="revenue">—</strong>
+
+                <small>
+                    Tổng giá trị đơn hàng đã hoàn thành
+                </small>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>SẢN LƯỢNG ĐÃ BÁN</span>
+                    <span class="kpi-icon blue">▥</span>
+                </div>
+
+                <strong id="quantity">—</strong>
+
+                <small>
+                    Tổng số lượng trong chi tiết đơn hàng
+                </small>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>GIÁ BÁN TRUNG BÌNH</span>
+                    <span class="kpi-icon orange">↗</span>
+                </div>
+
+                <strong id="average">—</strong>
+
+                <small>
+                    Doanh thu chia tổng số lượng bán
+                </small>
+
+            </article>
+
+
+            <article class="kpi-card">
+
+                <div class="kpi-top">
+                    <span>ĐƠN HÀNG HỢP LỆ</span>
+                    <span class="kpi-icon purple">▣</span>
+                </div>
+
+                <strong id="orders">—</strong>
+
+                <small>
+                    Số đơn đã hoàn thành
+                </small>
+
+            </article>
+
+        </section>
+
+
+        <!-- THỐNG KÊ HỆ THỐNG -->
+        <section class="section-heading">
+
+            <div>
+                <h2>Tình hình sản xuất và hệ thống</h2>
+
+                <p>
+                    Số liệu tổng hợp từ các bảng dữ liệu OCOP hiện có.
+                </p>
+            </div>
+
+        </section>
+
+
+        <section class="mini-grid">
+
+            <article class="mini-card">
+                <span>Cơ sở sản xuất</span>
+                <b id="countFacilities">—</b>
+            </article>
+
+            <article class="mini-card">
+                <span>Sản phẩm OCOP</span>
+                <b id="countProducts">—</b>
+            </article>
+
+            <article class="mini-card">
+                <span>Lô sản xuất</span>
+                <b id="countLots">—</b>
+            </article>
+
+            <article class="mini-card">
+                <span>Hồ sơ kiểm định</span>
+                <b id="countInspections">—</b>
+            </article>
+
+            <article class="mini-card">
+                <span>Bước sản xuất</span>
+                <b id="countStages">—</b>
+            </article>
+
+        </section>
+
+
+        <!-- BIỂU ĐỒ -->
+        <section class="chart-grid">
+
+            <article class="panel chart-panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h3>Doanh thu theo tháng</h3>
+
+                        <p>
+                            Chỉ tính đơn hàng đã hoàn thành
+                        </p>
+                    </div>
+
+                    <span class="panel-tag">BIỂU ĐỒ</span>
+
+                </div>
+
+                <div class="chart-wrap">
+
+                    <canvas id="monthlyChart"></canvas>
+
+                    <div class="empty-chart" id="monthlyEmpty" hidden>
+                        Chưa có đơn hàng hợp lệ trong khoảng thời gian này.
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <article class="panel chart-panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h3>Kết quả kiểm định</h3>
+
+                        <p>
+                            Thống kê hồ sơ theo trạng thái kiểm định
+                        </p>
+                    </div>
+
+                    <span class="panel-tag">CHẤT LƯỢNG</span>
+
+                </div>
+
+                <div class="chart-wrap">
+
+                    <canvas id="qualityChart"></canvas>
+
+                    <div class="empty-chart" id="qualityEmpty" hidden>
+                        Chưa có hồ sơ kiểm định trong khoảng thời gian này.
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- BẢNG KINH DOANH -->
+        <section class="data-grid">
+
+            <article class="panel">
+
+                <div class="panel-head">
+                    <div>
+                        <h3>Sản phẩm bán chạy</h3>
+                        <p>Xếp theo số lượng bán</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Sản phẩm</th>
+                                <th>Cơ sở</th>
+                                <th>Số lượng</th>
+                                <th>Doanh thu</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="topProductRows">
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+
+            <article class="panel">
+
+                <div class="panel-head">
+                    <div>
+                        <h3>Hiệu quả theo cơ sở</h3>
+                        <p>Doanh thu và sản lượng bán</p>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Cơ sở sản xuất</th>
+                                <th>Số lượng bán</th>
+                                <th>Doanh thu</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="facilityRows">
+                            <tr>
+                                <td colspan="3" class="empty">
+                                    Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- SẢN XUẤT -->
+        <section class="panel production-panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h3>Sản lượng sản xuất theo vùng và cơ sở</h3>
+
+                    <p>
+                        Lấy từ lô sản xuất, ngày sản xuất và vùng nguyên liệu
+                    </p>
+                </div>
+
+                <span class="panel-tag">SẢN XUẤT</span>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Tháng</th>
+                            <th>Cơ sở</th>
+                            <th>Vùng nguyên liệu</th>
+                            <th>Số lô</th>
+                            <th>Sản lượng</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productionRows">
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Đang tải...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- LỊCH SỬ SẢN XUẤT -->
+        <section class="panel production-panel">
+
+            <div class="panel-head">
+
+                <div>
+                    <h3>Lịch sử quá trình sản xuất</h3>
+
+                    <p>
+                        30 hoạt động gần nhất theo bộ lọc ngày
+                    </p>
+                </div>
+
+                <span class="panel-tag">TRUY XUẤT</span>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Sản phẩm</th>
+                            <th>Mã lô</th>
+                            <th>Cơ sở</th>
+                            <th>Giai đoạn</th>
+                            <th>Địa điểm</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyRows">
+                        <tr>
+                            <td colspan="6" class="empty">
+                                Đang tải...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            OCOP TRACEABILITY SYSTEM · Báo cáo được tổng hợp trực tiếp từ cơ sở dữ liệu.
+        </footer>
+
+    </main>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script src="js/statistics.js"></script>
+
+<script>
+// Admin: ẩn mục Vùng nguyên liệu. Cơ sở: ẩn mục Lô sản xuất
+(function () {
+    try {
+        var u = JSON.parse(localStorage.getItem('ocopUser') || localStorage.getItem('user') || '{}');
+        var r = String(u.vaiTro || u.role || '').trim().toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        var isAdmin = ['admin', 'quan_tri_vien', 'can_bo_kiem_dinh', 'nhan_vien_kiem_dinh', 'co_quan_quan_ly'].indexOf(r) !== -1;
+        var href = isAdmin ? 'regions.html' : 'lots.html';
+        document.querySelectorAll('a.side-link[href="' + href + '"]')
+            .forEach(function (a) { a.style.display = 'none'; });
+    } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
